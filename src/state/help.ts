@@ -8,6 +8,12 @@ export interface HelpRoute {
   entry: string | null;
 }
 
+/** Полный контроллер хэш-роута помощи: состояние + действия. */
+export type HelpRouteController = HelpRoute & {
+  navigate: (section?: string, entry?: string) => void;
+  close: () => void;
+};
+
 export function parseHash(hash: string): HelpRoute | null {
   if (!hash.startsWith(`${HELP_HASH_PREFIX}/`)) return null;
   const [, section, entry] = hash.split('/');
@@ -23,11 +29,10 @@ export function buildHelpHash(section?: string, entry?: string): string {
 /**
  * Хэш-роутинг HELP-раздела: `#help/<section>/<entry>`.
  * Живёт на hashchange, поэтому ссылки «правильно» работают с клавиатуры и извне.
+ * Вызывать один раз на приложение (в App) и передавать контроллер вниз:
+ * локальные экземпляры хука рассинхронизируются, т.к. replaceState не даёт hashchange.
  */
-export function useHelpRoute(): HelpRoute & {
-  navigate: (section?: string, entry?: string) => void;
-  close: () => void;
-} {
+export function useHelpRoute(): HelpRouteController {
   const [route, setRoute] = useState<HelpRoute | null>(() =>
     typeof window === 'undefined' ? null : parseHash(window.location.hash),
   );

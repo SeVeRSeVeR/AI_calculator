@@ -216,7 +216,7 @@ export function App() {
         ) : null}
       </div>
 
-      {helpRoute.open ? <HelpView /> : null}
+      {helpRoute.open ? <HelpView route={helpRoute} /> : null}
     </div>
   );
 }

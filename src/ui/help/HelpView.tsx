@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getHelpContent, searchHelp } from '../../content/help';
 import type { HelpBlock } from '../../content/help';
 import { useI18n } from '../../i18n/useI18n';
-import { useHelpRoute } from '../../state/help';
+import type { HelpRouteController } from '../../state/help';
 import { CodeBlock } from './CodeBlock';
 import './help.css';
 
@@ -10,10 +10,14 @@ function entryAnchor(sectionId: string, entryId: string): string {
   return `help-entry-${sectionId}-${entryId}`;
 }
 
-export function HelpView() {
+interface HelpViewProps {
+  /** Контроллер роута из App: единственный экземпляр useHelpRoute(). */
+  route: HelpRouteController;
+}
+
+export function HelpView({ route }: HelpViewProps) {
   const { locale } = useI18n();
   const content = getHelpContent(locale);
-  const route = useHelpRoute();
   const [query, setQuery] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
