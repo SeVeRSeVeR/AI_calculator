@@ -65,8 +65,6 @@ export const ru = {
     resetConfirm: 'Сбросить',
     cancel: 'Отмена',
     themeAria: 'Переключить тему оформления',
-    themeToLight: 'Светлая',
-    themeToDark: 'Тёмная',
     toastReset: 'Состояние сброшено',
     skipLink: 'К содержимому',
     closeNotice: 'Закрыть уведомление',

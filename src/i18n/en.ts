@@ -67,8 +67,6 @@ export const en: Dict = {
     resetConfirm: 'Reset',
     cancel: 'Cancel',
     themeAria: 'Switch color theme',
-    themeToLight: 'Light',
-    themeToDark: 'Dark',
     toastReset: 'State reset',
     skipLink: 'Skip to content',
     closeNotice: 'Close notification',

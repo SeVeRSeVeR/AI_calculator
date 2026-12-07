@@ -101,16 +101,6 @@ export function App() {
           </div>
         </div>
         <div className="header-actions">
-          <button
-            type="button"
-            className="button button--ghost theme-toggle"
-            aria-label={t.actions.themeAria}
-            title={t.actions.themeAria}
-            onClick={toggle}
-          >
-            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
-            {theme === 'dark' ? t.actions.themeToLight : t.actions.themeToDark}
-          </button>
           <div className="locale-switch" role="group" aria-label={t.locale.label}>
             <button
               type="button"
@@ -144,6 +134,15 @@ export function App() {
           </button>
           <button type="button" className="button button--ghost" onClick={reset}>
             {t.actions.reset}
+          </button>
+          <button
+            type="button"
+            className="button button--ghost theme-toggle"
+            aria-label={t.actions.themeAria}
+            title={t.actions.themeAria}
+            onClick={toggle}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
           </button>
         </div>
       </header>

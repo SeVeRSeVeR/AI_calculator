@@ -356,7 +356,9 @@ code {
 }
 
 .theme-toggle {
-  gap: 6px;
+  min-width: 44px;
+  padding: 9px 12px;
+  font-size: 16px;
 }
 
 .locale-switch {
