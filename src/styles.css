@@ -358,6 +358,19 @@ code {
   flex-wrap: wrap;
 }
 
+/* Фиксированная ширина действий шапки вне зависимости от языка: RU-подписи длиннее
+   EN, без фиксированных ширин при переключении локали кнопки «уезжали» из-под курсора.
+   Значения — максимум по ru/en + запас на рендеринг шрифта (измерено в браузере). */
+.header-actions .header-help {
+  width: 96px;
+}
+.header-actions .header-copy {
+  width: 176px;
+}
+.header-actions .header-reset {
+  width: 126px;
+}
+
 .theme-toggle {
   /* Иконку не растягивать: в ≤760px ряд действий даёт flex: 1 кнопкам. */
   flex: 0 0 auto;
@@ -1888,8 +1901,10 @@ input::placeholder {
   .header-actions {
     width: 100%;
   }
+  /* Равные ширины (basis 0) — стабильны при смене локали; фикс-ширины десктопа не наследуем. */
   .header-actions .button:not(.theme-toggle) {
-    flex: 1;
+    flex: 1 1 0;
+    width: auto;
   }
   .mode-tab {
     padding: 11px 12px;
@@ -1931,6 +1946,7 @@ input::placeholder {
   }
   .header-actions .button {
     min-width: 0;
+    width: auto;
   }
   .locale-switch {
     grid-column: 1 / -1;

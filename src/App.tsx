@@ -133,16 +133,16 @@ export function App() {
           </div>
           <button
             type="button"
-            className="button button--ghost"
+            className="button button--ghost header-help"
             aria-label={t.help.aria}
             onClick={() => helpRoute.navigate()}
           >
             {t.help.label}
           </button>
-          <button type="button" className="button button--ghost" onClick={copyLink}>
+          <button type="button" className="button button--ghost header-copy" onClick={copyLink}>
             {t.actions.copyLink}
           </button>
-          <button ref={resetBtnRef} type="button" className="button button--ghost" onClick={reset}>
+          <button ref={resetBtnRef} type="button" className="button button--ghost header-reset" onClick={reset}>
             {t.actions.reset}
           </button>
           <button
