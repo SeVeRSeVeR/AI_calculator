@@ -44,6 +44,8 @@ function rowShell(index: number, config: CompareConfigForm): CompareRow {
 export function buildComparison(catalog: Catalog, form: CompareForm, dict: Dict = ru): CompareRow[] {
   const contextTokens = typeof form.context === 'number' && form.context > 0 ? Math.floor(form.context) : 0;
   const users = typeof form.users === 'number' && form.users > 0 ? Math.floor(form.users) : 0;
+  const availableRamGb =
+    typeof form.systemRamGb === 'number' && form.systemRamGb > 0 ? form.systemRamGb : undefined;
 
   return form.configs.map((config, index) => {
     const shell = rowShell(index, config);
@@ -65,6 +67,7 @@ export function buildComparison(catalog: Catalog, form: CompareForm, dict: Dict 
       profile: form.profile,
       utilTarget: undefined,
       useDSpark: false,
+      availableRamGb,
       dict,
     });
     const platform = recommendPlatform(
@@ -75,6 +78,7 @@ export function buildComparison(catalog: Catalog, form: CompareForm, dict: Dict 
         weightsOffloadedGb: evaluation.weightsOffloadedGb,
         offloadRatio: evaluation.offloadRatio,
         unifiedMemory: gpu.unified_memory,
+        availableRamGb,
       },
       dict,
     );

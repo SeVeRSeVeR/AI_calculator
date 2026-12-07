@@ -1,6 +1,6 @@
 import type { Cpu, Gpu } from '../data/types';
 import { ru, type Dict } from '../i18n/index';
-import { psuWatts, roundUpTo, sum } from './core';
+import { offloadRamMinGb, psuWatts, roundUpTo, sum } from './core';
 
 const RAM_MODULES = [8, 16, 32, 64, 128, 256, 512];
 const PSU_MODULES = [650, 850, 1000, 1200, 1600, 2000];
@@ -15,6 +15,8 @@ export interface PlatformInput {
   offloadRatio: number;
   unifiedMemory?: boolean;
   modelsExpected?: number;
+  /** Указанная пользователем системная RAM (ГБ); при нехватке — предупреждение. */
+  availableRamGb?: number;
 }
 
 export interface PlatformRecommendation {
@@ -67,11 +69,16 @@ export function recommendPlatform(input: PlatformInput, dict: Dict = ru): Platfo
 
   // §4.11
   const kvOffloaded = input.kvOffloadedGb ?? 0;
-  const ramRaw = offloadRatio > 0
-    ? Math.max(weightsOffloadedGb + kvOffloaded + 4 + 2, 1.3 * weightsOffloadedGb)
-    : 16;
+  const ramRaw = offloadRatio > 0 ? offloadRamMinGb(weightsOffloadedGb, kvOffloaded) : 16;
   const ramGb = roundUpTo(Math.max(16, ramRaw), RAM_MODULES);
   if (ramRaw > 512) warnings.push(dict.calc.platform.ramLarge);
+  if (
+    input.availableRamGb !== undefined &&
+    input.availableRamGb > 0 &&
+    ramGb > input.availableRamGb
+  ) {
+    warnings.push(dict.calc.platform.ramExceeds(input.availableRamGb, ramGb));
+  }
   const ramNote = offloadRatio > 0
     ? dict.calc.platform.ramNoteOffload(weightsOffloadedGb.toFixed(1))
     : dict.calc.platform.ramNoteFull(ramGb);

@@ -84,6 +84,8 @@ export interface ModeBRequest {
   images?: number;
   useDSpark?: boolean;
   draftModel?: Model | null;
+  /** Указанная пользователем системная RAM (ГБ); гейт offload-кандидатов. */
+  availableRamGb?: number;
   /** Словарь сообщений для warnings/reason/recommendations; по умолчанию ru. */
   dict?: Dict;
 }
@@ -127,6 +129,7 @@ function configFromFull(
   catalog: Catalog,
   useDSpark: boolean | undefined,
   draftModel: Model | null | undefined,
+  availableRamGb?: number,
   dict: Dict = ru,
 ): HardwareConfig {
   const speed = estimateSpeed({
@@ -147,6 +150,7 @@ function configFromFull(
       weightsOffloadedGb: 0,
       offloadRatio: 0,
       unifiedMemory: combo.gpu.unified_memory,
+      availableRamGb,
     },
     dict,
   );
@@ -199,6 +203,7 @@ function configFromOffload(
   catalog: Catalog,
   useDSpark?: boolean,
   draftModel?: Model | null,
+  availableRamGb?: number,
   dict: Dict = ru,
 ): HardwareConfig {
   const speed = estimateSpeed({
@@ -220,6 +225,7 @@ function configFromOffload(
       weightsOffloadedGb: offload.weightsOffloadedGb,
       offloadRatio: offload.offloadRatio,
       unifiedMemory: combo.gpu.unified_memory,
+      availableRamGb,
     },
     dict,
   );
@@ -305,7 +311,7 @@ function pickMinConfigs(
       (!speedGate || fullSpeedEstimate.tokPerSeq >= targetToks * 0.5);
 
     if (fullOk) {
-      candidates.push(configFromFull('MIN', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
+      candidates.push(configFromFull('MIN', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.availableRamGb, req.dict ?? ru));
       continue;
     }
 
@@ -320,6 +326,7 @@ function pickMinConfigs(
       images,
       useDSpark,
       draftModel,
+      availableRamGb: req.availableRamGb,
     });
     if (!offload || !offload.feasible || offload.offloadRatio > 0.4) continue;
     const offloadSpeed = estimateSpeed({
@@ -334,7 +341,7 @@ function pickMinConfigs(
       draftModel,
     });
     if (offload.maxParallel < users || (speedGate && offloadSpeed.tokPerSeq < targetToks * 0.5)) continue;
-    candidates.push(configFromOffload('MIN', combo, offload, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
+    candidates.push(configFromOffload('MIN', combo, offload, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.availableRamGb, req.dict ?? ru));
   }
 
   candidates.sort(
@@ -386,7 +393,7 @@ function pickOptimalConfig(
       draftModel,
     });
     if (speedGate && speed.tokPerSeq < targetToks) continue;
-    candidates.push(configFromFull('OPTIMAL', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
+    candidates.push(configFromFull('OPTIMAL', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.availableRamGb, req.dict ?? ru));
   }
 
   candidates.sort(
@@ -442,7 +449,7 @@ function pickMaxConfig(
       draftModel,
     });
     if (speedGate && speed.tokPerSeq < targetToks) continue;
-    scored.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
+    scored.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.availableRamGb, req.dict ?? ru));
   }
 
   const preferred = scored
@@ -475,7 +482,7 @@ function pickMaxConfig(
       draftModel,
     });
     if (!full.fitPerGpu || (kvEnabled && full.kvPoolGb <= 0)) continue;
-    all.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
+    all.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.availableRamGb, req.dict ?? ru));
   }
   const largest = all.sort((a, b) => b.physicalVramGb - a.physicalVramGb || priceOf(a) - priceOf(b))[0];
   if (!largest) return null;
@@ -567,6 +574,7 @@ function smallerModelRecommendations(req: ModeBRequest, combos: Combo[]): Recomm
       utilTarget: 0.9,
       useDSpark: req.useDSpark,
       draftModel: req.useDSpark ? findDraftModel(catalog.models, candidate.id) : null,
+      availableRamGb: req.availableRamGb,
     });
     if (feasible.status !== 'NO_FIT') {
       out.push({

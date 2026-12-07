@@ -139,4 +139,34 @@ describe('валидация и ссылки', () => {
     expect(buildShareParams('b', DEFAULT_MODE_A, b).get('images')).toBe('3');
     expect(buildShareParams('b', DEFAULT_MODE_A, { ...b, images: 0 }).has('images')).toBe(false);
   });
+
+  it('72. Параметр ram: 4..2048 ГБ в обе формы, валидация, share-link и кламп mergeSeed', () => {
+    // Валидное значение парсится в обе формы.
+    const seed = withWindow('?mode=a&ram=64', () => readSeed());
+    expect(seed?.a?.systemRamGb).toBe(64);
+    expect(seed?.b?.systemRamGb).toBe(64);
+    expect(seed?.ignored).toBe(false);
+
+    // Значение вне диапазона → ignored.
+    const bad = withWindow('?mode=a&ram=9999', () => readSeed());
+    expect(bad?.ignored).toBe(true);
+
+    // Валидация: пусто — без ошибки; <4 или >2048 — ошибка; границы валидны.
+    const a = { ...DEFAULT_MODE_A, gpuId: 'rtx4090' };
+    expect(validateModeA(a, catalog).errors.systemRamGb).toBeUndefined();
+    expect(validateModeA({ ...a, systemRamGb: 3 }, catalog).errors.systemRamGb).toBeTruthy();
+    expect(validateModeA({ ...a, systemRamGb: 2049 }, catalog).errors.systemRamGb).toBeTruthy();
+    expect(validateModeA({ ...a, systemRamGb: 2048 }, catalog).errors.systemRamGb).toBeUndefined();
+    expect(validateModeA({ ...a, systemRamGb: 4 }, catalog).errors.systemRamGb).toBeUndefined();
+
+    // Share-link: ram ≠ '' попадает в параметры; '' намеренно опускается.
+    const b = { ...DEFAULT_MODE_B, modelId: 'llama-3.1-8b', systemRamGb: 32 };
+    expect(buildShareParams('b', DEFAULT_MODE_A, b).get('ram')).toBe('32');
+    expect(buildShareParams('b', DEFAULT_MODE_A, { ...b, systemRamGb: '' }).has('ram')).toBe(false);
+
+    // mergeSeed зажимает RAM в диапазон 4..2048.
+    expect(mergeSeed(catalog, { mode: 'a', a: { systemRamGb: 99999 }, fromQuery: false, ignored: false }).a.systemRamGb).toBe(2048);
+    expect(mergeSeed(catalog, { mode: 'a', a: { systemRamGb: 1 }, fromQuery: false, ignored: false }).a.systemRamGb).toBe(4);
+    expect(mergeSeed(catalog, { mode: 'a', a: { systemRamGb: 64 }, fromQuery: false, ignored: false }).a.systemRamGb).toBe(64);
+  });
 });

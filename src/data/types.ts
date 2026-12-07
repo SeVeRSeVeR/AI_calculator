@@ -126,6 +126,7 @@ export type FitReason =
   | 'OFFLOAD_TOO_LARGE'
   | 'OFFLOAD_UNSUPPORTED'
   | 'KV_DOES_NOT_FIT'
+  | 'RAM_INSUFFICIENT'
   | 'DSPARK_DRAFT_DOES_NOT_FIT';
 
 export interface SpeedEstimate {

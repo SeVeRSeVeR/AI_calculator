@@ -175,6 +175,12 @@ export interface MemoryInput {
   utilTarget?: number;
   useDSpark?: boolean;
   draftModel?: Model | null;
+  /**
+   * Доступная системная RAM пользователя (ГБ); undefined/0 — не указана.
+   * Если задана, offload-размещение гейтится: выгруженные веса должны
+   * помещаться в ramMinGb (см. offloadRamMinGb).
+   */
+  availableRamGb?: number;
 }
 
 export interface FullMemoryResult {
@@ -271,9 +277,20 @@ export interface OffloadResult {
   perGpuFootprintGb: number;
   fitPerGpu: boolean;
   feasible: boolean;
+  /** Указанная пользователем RAM не покрывает ramMinGb (при offloadRatio > 0). */
+  ramInsufficient: boolean;
   speedPenalty: number;
   ramMinGb: number;
   vramUsedGb: number;
+}
+
+/**
+ * Минимальная системная RAM под offload: выгруженные веса + KV + 6 ГБ
+ * (ОС, драйверы, page cache) с коэффициентом 1.3 на фрагментацию.
+ * Единая формула для ядра (гейт feasible) и платформенной рекомендации.
+ */
+export function offloadRamMinGb(weightsOffloadedGb: number, kvOffloadedGb = 0): number {
+  return Math.max(weightsOffloadedGb + kvOffloadedGb + 6, 1.3 * weightsOffloadedGb);
 }
 
 /**
@@ -321,14 +338,21 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const fitPerGpu = perGpu <= minGpuVramGb(gpus) + 1e-9;
 
   const speedPenalty = clamp(1 / (1 + OFFLOAD_SPEED_ALPHA * offloadRatio), 0.08, 1);
-  const ramMin = Math.max(weightsOffloaded + 6, 1.3 * weightsOffloaded);
+  const ramMin = offloadRamMinGb(weightsOffloaded);
+  // Гейт по системной RAM: только когда offload реально происходит и RAM указана.
+  const ramInsufficient =
+    offloadRatio > 0 &&
+    input.availableRamGb !== undefined &&
+    input.availableRamGb > 0 &&
+    ramMin > input.availableRamGb;
   const vramUsed = weightsOnGpu + kvRequired + overhead + workspace;
   const feasible =
     offloadRatio <= MAX_OFFLOAD_RATIO &&
     fitPerGpu &&
     maxParallel >= users &&
     (!kvEnabled || kvRequired > 0) &&
-    vramUsed <= totalPhysicalVramGb(gpus) + 1e-9;
+    vramUsed <= totalPhysicalVramGb(gpus) + 1e-9 &&
+    !ramInsufficient;
 
   return {
     supported: true,
@@ -345,6 +369,7 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
     perGpuFootprintGb: perGpu,
     fitPerGpu,
     feasible,
+    ramInsufficient,
     speedPenalty,
     ramMinGb: ramMin,
     vramUsedGb: vramUsed,

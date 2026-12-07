@@ -196,6 +196,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         utilTarget: a.utilTarget === '' ? undefined : Number(a.utilTarget),
         profile: a.profile,
         useDSpark: a.useDSpark,
+        availableRamGb: a.systemRamGb === '' ? undefined : Number(a.systemRamGb),
         dict,
       });
       set({ attempted: true, resultA: result, selectedModelId: null, mode: 'a' });
@@ -220,6 +221,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       targetToks: Number(b.targetToks),
       profile: b.profile,
       useDSpark: b.useDSpark,
+      availableRamGb: b.systemRamGb === '' ? undefined : Number(b.systemRamGb),
       dict,
     });
     set({ attempted: true, resultB: result, mode: 'b' });

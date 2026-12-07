@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFullMemory } from '../src/calc/core';
+import { computeFullMemory, offloadRamMinGb } from '../src/calc/core';
 import { evaluateCatalog, evaluateModel, multiGpuAdvice } from '../src/calc/fit';
 import { recommendPlatform } from '../src/calc/platform';
 import { catalog, engine, gpu, gpuList, model, quant } from './fixtures';
@@ -257,5 +257,66 @@ describe('расчётное ядро и режим A', () => {
 
     const withImages = computeFullMemory({ ...base, model: scout, images: 4 });
     expect(withImages.kvRequiredGb).toBeCloseTo(vlm.kvRequiredGb * ((8192 + 4 * 1024) / 8192), 6);
+  });
+
+  it('70. Гейт по системной RAM: нехватка → NO_FIT/RAM_INSUFFICIENT, запас → как без ограничения', () => {
+    const input = {
+      gpus: gpuList('rtx4090', 2),
+      model: model('llama-3.3-70b'),
+      quant: quant('q4_k_m'),
+      engine: engine('llama_cpp'),
+      contextTokens: 8192,
+      users: 2,
+      profile: 'chat' as const,
+    };
+    // Базовый сценарий (тест 2): 70B Q4 на 2×24 ГБ помещается только с offload.
+    const base = evaluateModel(input);
+    expect(base.status).toBe('FITS_WITH_RAM');
+    expect(base.offload).not.toBeNull();
+    const ramMin = base.offload!.ramMinGb;
+    expect(ramMin).toBeGreaterThan(0);
+
+    // Ядро использует ту же формулу, что и экспортированный offloadRamMinGb.
+    expect(ramMin).toBeCloseTo(offloadRamMinGb(base.offload!.weightsOffloadedGb), 6);
+    // Без указания RAM offload не гейтится (обратная совместимость).
+    expect(base.offload!.ramInsufficient).toBe(false);
+
+    // RAM указана, но меньше требуемой → NO_FIT + RAM_INSUFFICIENT.
+    const low = evaluateModel({ ...input, availableRamGb: ramMin - 1 });
+    expect(low.status).toBe('NO_FIT');
+    expect(low.reason).toBe('RAM_INSUFFICIENT');
+    expect(low.offload!.ramInsufficient).toBe(true);
+
+    // RAM с запасом → тот же статус, что и без ограничения.
+    const high = evaluateModel({ ...input, availableRamGb: ramMin + 100 });
+    expect(high.status).toBe('FITS_WITH_RAM');
+    expect(high.offload!.ramInsufficient).toBe(false);
+
+    // Единая формула: max(w + 6, 1.3 × w).
+    expect(offloadRamMinGb(10)).toBeCloseTo(16, 6); // max(16, 13)
+    expect(offloadRamMinGb(20)).toBeCloseTo(26, 6); // max(26, 26)
+    expect(offloadRamMinGb(50)).toBeCloseTo(65, 6); // max(56, 65)
+  });
+
+  it('71. Платформа: рекомендованная RAM превышает указанную → предупреждение ramExceeds', () => {
+    const input = {
+      gpus: gpuList('rtx4090', 1),
+      cpus: catalog.cpus,
+      weightsGb: 40,
+      weightsOffloadedGb: 20,
+      offloadRatio: 0.5,
+    };
+    // ramRaw = max(20 + 6, 1.3 × 20) = 26 → округляется до 32 ГБ.
+    const withoutLimit = recommendPlatform(input);
+    expect(withoutLimit.ramGb).toBe(32);
+    expect(withoutLimit.warnings.some((warning) => warning.includes('превышает указанную'))).toBe(false);
+
+    const withLimit = recommendPlatform({ ...input, availableRamGb: 8 });
+    expect(withLimit.ramGb).toBe(32);
+    expect(withLimit.warnings.some((warning) => warning.includes('превышает указанную'))).toBe(true);
+
+    // Достаточно RAM → предупреждения нет.
+    const enough = recommendPlatform({ ...input, availableRamGb: 64 });
+    expect(enough.warnings.some((warning) => warning.includes('превышает указанную'))).toBe(false);
   });
 });

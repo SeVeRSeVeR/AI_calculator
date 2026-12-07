@@ -72,6 +72,9 @@ export function evaluateModel(input: EvaluationInput): ModelEvaluation {
     if (offload.feasible) {
       status = 'FITS_WITH_RAM';
       reason = 'OK';
+    } else if (offload.ramInsufficient) {
+      // Указанная пользователем RAM не покрывает выгруженные веса.
+      reason = 'RAM_INSUFFICIENT';
     } else if (offload.offloadRatio > 0.5) {
       reason = 'OFFLOAD_TOO_LARGE';
     } else if (!offload.fitPerGpu) {

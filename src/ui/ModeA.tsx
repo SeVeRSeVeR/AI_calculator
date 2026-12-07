@@ -32,6 +32,7 @@ const FIELD_ELEMENT_IDS: Record<string, string> = {
   context: 'context',
   users: 'users',
   images: 'images',
+  systemRamGb: 'ram-a',
   utilTarget: 'util',
   targetToks: 'target-a',
   engineId: 'engine',
@@ -140,6 +141,7 @@ export function ModeA() {
           weightsOffloadedGb: selected.weightsOffloadedGb,
           offloadRatio: selected.offloadRatio,
           unifiedMemory: gpu?.unified_memory,
+          availableRamGb: a.systemRamGb === '' ? undefined : Number(a.systemRamGb),
         },
         t,
       )
@@ -334,6 +336,19 @@ export function ModeA() {
             onChange={(value) => setA({ images: value })}
             error={visibleError('images', a.images)}
             hint={t.hints.images}
+          />
+
+          <ValidatedInput
+            id="ram-a"
+            label={t.labels.systemRam}
+            value={a.systemRamGb}
+            min={4}
+            max={2048}
+            suffix={t.units.gb}
+            placeholder={t.placeholders.ramNotSet}
+            onChange={(value) => setA({ systemRamGb: value })}
+            error={visibleError('systemRamGb', a.systemRamGb)}
+            hint={t.hints.systemRam}
           />
 
           <div className="chips" aria-label={t.hints.contextQuickAria}>

@@ -67,6 +67,13 @@ export function validateModeA(form: ModeAForm, catalog: Catalog, dict: Dict = ru
     errors.images = dict.validation.imagesRange;
   }
 
+  // Системная RAM необязательна: пустое значение — offload не гейтится.
+  if (!isBlank(form.systemRamGb)) {
+    if (!isInteger(Number(form.systemRamGb)) || Number(form.systemRamGb) < 4 || Number(form.systemRamGb) > 2048) {
+      errors.systemRamGb = dict.validation.ramRange;
+    }
+  }
+
   if (!isBlank(form.targetToks)) {
     if (!isInteger(Number(form.targetToks)) || Number(form.targetToks) < 1 || Number(form.targetToks) > 1_000) {
       errors.targetToks = dict.validation.targetRange;
@@ -120,6 +127,13 @@ export function validateModeB(
   if (isBlank(form.images)) errors.images = dict.validation.required;
   else if (!isInteger(Number(form.images)) || Number(form.images) < 0 || Number(form.images) > 32) {
     errors.images = dict.validation.imagesRange;
+  }
+
+  // Системная RAM необязательна: пустое значение — offload не гейтится.
+  if (!isBlank(form.systemRamGb)) {
+    if (!isInteger(Number(form.systemRamGb)) || Number(form.systemRamGb) < 4 || Number(form.systemRamGb) > 2048) {
+      errors.systemRamGb = dict.validation.ramRange;
+    }
   }
 
   if (isBlank(form.targetToks)) errors.targetToks = dict.validation.required;

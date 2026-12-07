@@ -21,6 +21,7 @@ const FIELD_ELEMENT_IDS: Record<string, string> = {
   images: 'images-b',
   targetToks: 'target-b',
   quantId: 'quant-b',
+  systemRamGb: 'ram-b',
 };
 
 function prefersReducedMotion(): boolean {
@@ -251,6 +252,19 @@ export function ModeB() {
             onChange={(value) => setB({ targetToks: value })}
             error={visibleError('targetToks', b.targetToks)}
             hint={t.hints.targetB}
+          />
+
+          <ValidatedInput
+            id="ram-b"
+            label={t.labels.systemRam}
+            value={b.systemRamGb}
+            min={4}
+            max={2048}
+            suffix={t.units.gb}
+            placeholder={t.placeholders.ramNotSet}
+            onChange={(value) => setB({ systemRamGb: value })}
+            error={visibleError('systemRamGb', b.systemRamGb)}
+            hint={t.hints.systemRam}
           />
 
           <div className="field checkbox-field">

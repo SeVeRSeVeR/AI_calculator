@@ -30,6 +30,7 @@ function withWindow<T>(search: string, callback: () => T): T {
 const compare: CompareForm = {
   context: 8192,
   users: 4,
+  systemRamGb: '',
   profile: 'chat',
   configs: [
     { gpuId: 'rtx4090', gpuCount: 1, engineId: 'vllm', modelId: 'qwen3-8b', quantId: 'awq_4bit' },
@@ -149,5 +150,33 @@ describe('режим сравнения конфигураций', () => {
       expect(catalog.models.some((model) => model.id === config.modelId && !model.is_draft)).toBe(true);
       expect(catalog.quantizations.some((quant) => quant.id === config.quantId)).toBe(true);
     }
+  });
+
+  it('73. Режим C: cmp-параметр r (RAM) round-trip и гейт нехватки RAM в buildComparison', () => {
+    const form: CompareForm = {
+      context: 8192,
+      users: 2,
+      systemRamGb: 48,
+      profile: 'chat',
+      configs: [{ gpuId: 'rtx4090', gpuCount: 2, engineId: 'llama_cpp', modelId: 'llama-3.3-70b', quantId: 'q4_k_m' }],
+    };
+
+    // Share-link: systemRamGb сериализуется как cmp.r и разбирается обратно.
+    const params = buildShareParams('c', DEFAULT_MODE_A, DEFAULT_MODE_B, 'ru', form);
+    const cmpRaw = params.get('cmp');
+    expect(cmpRaw).toBeTruthy();
+    expect(JSON.parse(cmpRaw as string).r).toBe(48);
+    const seed = withWindow(`?${params.toString()}`, () => readSeed());
+    expect(seed?.c?.systemRamGb).toBe(48);
+
+    // buildComparison: при достаточной RAM тот же сценарий, что FITS_WITH_RAM.
+    const base = buildComparison(catalog, form)[0];
+    expect(base.evaluation?.status).toBe('FITS_WITH_RAM');
+    const ramMin = base.evaluation!.offload!.ramMinGb;
+
+    // Нехватка RAM → NO_FIT + RAM_INSUFFICIENT.
+    const low = buildComparison(catalog, { ...form, systemRamGb: ramMin - 1 })[0];
+    expect(low.evaluation?.status).toBe('NO_FIT');
+    expect(low.evaluation?.reason).toBe('RAM_INSUFFICIENT');
   });
 });

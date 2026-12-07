@@ -113,6 +113,7 @@ export const ru = {
     speed: 'Скорость',
     cpu: 'CPU',
     ram: 'RAM',
+    systemRam: 'Системная RAM',
     nvme: 'NVMe',
     psu: 'БП',
     cooling: 'Охлаждение',
@@ -130,6 +131,7 @@ export const ru = {
     gpu: 'Выберите GPU',
     model: 'Выберите модель',
     targetNotSet: 'не задан',
+    ramNotSet: 'пусто — не учитывать',
   },
   optgroups: {
     consumer: 'Consumer',
@@ -157,6 +159,8 @@ export const ru = {
     context: '512–1 048 576; KV-кеш растёт линейно',
     users: '1–10 000',
     images: 'Для мультимодальных моделей: каждое изображение добавляет ≈1024 токена в контекст.',
+    systemRam:
+      'Объём RAM для гибридного размещения: если веса не влезают в VRAM, их часть выгружается сюда. Пусто — offload не ограничивать.',
     imagesEmbeddings: 'Профиль эмбеддингов: без KV-кеша, расчёт по весам модели.',
     embeddingsProfile: 'Профиль эмбеддингов: подбор по весам и пропускной способности, целевой темп не применяется.',
     contextQuickAria: 'Быстрый выбор контекста',
@@ -247,6 +251,7 @@ export const ru = {
     PER_GPU_OVERFLOW: 'переполнение на одну GPU',
     OFFLOAD_UNSUPPORTED: 'движок без offload',
     KV_DOES_NOT_FIT: 'KV-кеш не помещается',
+    RAM_INSUFFICIENT: 'не хватает системной RAM под выгруженные веса',
   },
   reasons: {
     KV_POOL_EXHAUSTED: 'Веса и служебные буферы не оставляют места под KV-кеш.',
@@ -257,6 +262,8 @@ export const ru = {
     KV_DOES_NOT_FIT: 'KV-кеш для заданного контекста и числа пользователей не помещается.',
     DSPARK_DRAFT_DOES_NOT_FIT:
       'DSpark draft-модель не помещается даже с offload в RAM. Отключите DSpark или уменьшите контекст.',
+    RAM_INSUFFICIENT:
+      'Выгруженные в RAM веса требуют больше памяти, чем указано в поле «Системная RAM». Уменьшите контекст, возьмите модель поменьше или укажите больше RAM.',
   },
   results: {
     eyebrow: 'Результат',
@@ -449,6 +456,7 @@ export const ru = {
     imagesRange: 'Изображений в запросе — целое от 0 до 32',
     targetRange: 'Целевой tok/s — целое от 1 до 1 000',
     utilRange: 'Утилизация VRAM — от 0.80 до 0.95',
+    ramRange: 'Системная RAM — целое от 4 до 2 048 ГБ',
     modelRequired: 'Выберите модель',
     modelDraft: 'Draft-модель DSpark нельзя выбрать как целевую',
     contextOverMax: (max: number) => `Контекст превышает максимум модели — ${max.toLocaleString('ru-RU')} токенов`,
@@ -501,6 +509,8 @@ export const ru = {
       cpuNoteFull:
         'CPU не влияет на скорость decode при полном размещении в VRAM; он важен для prefill, токенизации и при offload.',
       ramLarge: 'Расчётная RAM превышает 512 ГБ — потребуется серверная платформа с большим числом каналов.',
+      ramExceeds: (availableGb: number, requiredGb: number) =>
+        `Рекомендуемая RAM ${requiredGb} ГБ превышает указанную (${availableGb} ГБ) — конфигурация не поместится.`,
       ramNoteOffload: (offloadedGb: string) =>
         `В RAM выгружается ${offloadedGb} ГБ весов. Минимум: выгруженные веса + 6 ГБ на ОС и page cache, с коэффициентом 1.3.`,
       ramNoteFull: (ramGb: number) =>

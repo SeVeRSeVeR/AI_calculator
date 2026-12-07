@@ -284,6 +284,17 @@ export function ModeC() {
                 ))}
               </select>
             </div>
+            <ValidatedInput
+              id="compare-ram"
+              label={t.labels.systemRam}
+              value={c.systemRamGb}
+              min={4}
+              max={2048}
+              suffix={t.units.gb}
+              placeholder={t.placeholders.ramNotSet}
+              onChange={(value) => setC({ systemRamGb: value })}
+              hint={t.hints.systemRam}
+            />
           </div>
         </div>
 

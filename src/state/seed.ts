@@ -11,7 +11,7 @@ import {
   type ModeAForm,
   type ModeBForm,
 } from './forms';
-import type { Seed } from './query';
+import { RAM_MAX_GB, RAM_MIN_GB, type Seed } from './query';
 import { defaultQuantForEngine } from '../data/loader';
 
 function clampInt(value: number | '', min: number, max: number, fallback: number | ''): number | '' {
@@ -74,6 +74,7 @@ export function mergeSeed(
   a.context = clampInt(rawA.context ?? a.context, 1, 1_048_576, 8192);
   a.users = clampInt(rawA.users ?? a.users, 1, 10_000, 1);
   a.images = clampInt(rawA.images ?? a.images, 0, 32, 0);
+  a.systemRamGb = clampInt(rawA.systemRamGb ?? a.systemRamGb, RAM_MIN_GB, RAM_MAX_GB, '');
   if (typeof rawA.useDSpark === 'boolean') a.useDSpark = rawA.useDSpark;
   if (rawA.targetToks !== undefined) a.targetToks = clampInt(rawA.targetToks, 1, 1_000, '');
   if (rawA.utilTarget !== undefined) {
@@ -93,6 +94,7 @@ export function mergeSeed(
   b.context = clampInt(rawB.context ?? b.context, 1, 1_048_576, 8192);
   b.users = clampInt(rawB.users ?? b.users, 1, 10_000, 1);
   b.images = clampInt(rawB.images ?? b.images, 0, 32, 0);
+  b.systemRamGb = clampInt(rawB.systemRamGb ?? b.systemRamGb, RAM_MIN_GB, RAM_MAX_GB, '');
   b.targetToks = clampInt(rawB.targetToks ?? b.targetToks, 1, 1_000, 15);
   if (rawB.profile && PROFILES.includes(rawB.profile)) b.profile = rawB.profile;
   if (typeof rawB.useDSpark === 'boolean') b.useDSpark = rawB.useDSpark;
@@ -101,6 +103,7 @@ export function mergeSeed(
   // при пустом результате — дефолтные две конфигурации.
   c.context = clampInt(rawC.context ?? c.context, 1, 1_048_576, 8192);
   c.users = clampInt(rawC.users ?? c.users, 1, 10_000, 1);
+  c.systemRamGb = clampInt(rawC.systemRamGb ?? c.systemRamGb, RAM_MIN_GB, RAM_MAX_GB, '');
   if (rawC.profile && PROFILES.includes(rawC.profile)) c.profile = rawC.profile;
   if (rawC.configs) {
     const validated: CompareConfigForm[] = [];

@@ -80,8 +80,9 @@ Offload разрешён только движкам с `offload_supported = tru
 - `MAX_OFFLOAD_RATIO = 0.5` — жёсткий предел: больше половины весов в RAM считается неприемлемым.
 - Для MIN-конфигурации дополнительно требуется `offload_ratio ≤ 0.4`.
 - Скорость при offload: `penalty = 1 / (1 + 2.5 × offload_ratio)`, ограничено снизу 0.08. То есть 10% offload дают ~0.8×, 40% — ~0.5×. Коэффициент **2.5** — допущение: RAM и PCIe заметно медленнее VRAM, но не линейно в 10–20 раз.
-- RAM для offload: `max(weights_offloaded + 6, 1.3 × weights_offloaded)`. 6 ГБ — ОС, драйверы и page cache; 1.3 — запас на фрагментацию и буферы.
-- Offload-feasible требует одновременно: `offload_ratio ≤ 0.5`, per-GPU fit, `maxParallel ≥ users`, `kv_required > 0`, `vram_used ≤ physical_vram`.
+- RAM для offload: `max(weights_offloaded + 6, 1.3 × weights_offloaded)`. 6 ГБ — ОС, драйверы и page cache; 1.3 — запас на фрагментацию и буферы. Формула унифицирована (`offloadRamMinGb`) для ядра и платформенной рекомендации.
+- Пользователь может указать доступную системную RAM (поле «Системная RAM», `systemRamGb`, диапазоны 4–2048 ГБ; пусто — не учитывать). Если RAM указана и `ram_min > available_ram` при `offload_ratio > 0`, offload-размещение считается не成立ным: статус `NO_FIT`, причина `RAM_INSUFFICIENT`. Платформенная рекомендация при этом предупреждает, что требуемая RAM превышает указанную. До введения поля assumed-было, что RAM всегда достаточна.
+- Offload-feasible требует одновременно: `offload_ratio ≤ 0.5`, per-GPU fit, `maxParallel ≥ users`, `kv_required > 0`, `vram_used ≤ physical_vram`, `available_ram ≥ ram_min` (если RAM указана).
 - Не моделируется частичный offload KV-кеша, `--n-cpu-moe`, SSD-Offload и гибридный offload различных движков.
 
 ## 7. Скорость
@@ -109,6 +110,7 @@ total_tok_s  = tok_per_seq × maxParallel × batch_efficiency
 - Требуемые линии PCIe: `(datacenter ? 8 : 16) × gpu_count`; для unified memory — 0. 8 линий на датацентровую карту — допущение о типичном riser/backplane, а не о физическом максимуме.
 - Минимум ядер CPU: `max(8, 2 × gpu_count)`, плюс 4 ядра при offload.
 - RAM без offload — минимум 16 ГБ, округлённый до модуля. С запасом на ОС и page cache.
+- Если пользователь указал системную RAM, а рекомендованная (`ramGb`) превышает указанную — предупреждение «конфигурация не поместится»; расчёт не блокируется, но статус размещением с offload может быть `NO_FIT` (см. §6).
 - NVMe: `max(1024, weights_gb × 5 × 1.2)` — хранение пяти копий модели (разные кванты, чекпойнты) с запасом 20%.
 - БП: `ceil((Σ TDP GPU + TDP CPU + 150) × 1.3)`, затем округление до стандартного номинала. 150 Вт — материнская плата, диски, вентиляторы; 1.3 — запас на пики.
 - Охлаждение: до 600 Вт GPU — воздушное; 600–1200 Вт — СЖО 360 мм или серверные турбины; ≥1200 Вт — СЖО/жидкостное. Порог — допущение.

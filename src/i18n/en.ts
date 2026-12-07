@@ -115,6 +115,7 @@ export const en: Dict = {
     speed: 'Speed',
     cpu: 'CPU',
     ram: 'RAM',
+    systemRam: 'System RAM',
     nvme: 'NVMe',
     psu: 'PSU',
     cooling: 'Cooling',
@@ -132,6 +133,7 @@ export const en: Dict = {
     gpu: 'Select a GPU',
     model: 'Select a model',
     targetNotSet: 'not set',
+    ramNotSet: 'blank — not counted',
   },
   optgroups: {
     consumer: 'Consumer',
@@ -159,6 +161,8 @@ export const en: Dict = {
     context: '512–1,048,576; the KV cache grows linearly',
     users: '1–10,000',
     images: 'For multimodal models: each image adds ≈1024 tokens to the context.',
+    systemRam:
+      'RAM for hybrid placement: when weights do not fit into VRAM, part of them is offloaded here. Blank — offload is not limited.',
     imagesEmbeddings: 'Embeddings profile: no KV cache, weights-only estimate.',
     embeddingsProfile: 'Embeddings profile: matched by weights and bandwidth, the target rate does not apply.',
     contextQuickAria: 'Quick context selection',
@@ -249,6 +253,7 @@ export const en: Dict = {
     PER_GPU_OVERFLOW: 'overflow on a single GPU',
     OFFLOAD_UNSUPPORTED: 'engine without offload',
     KV_DOES_NOT_FIT: 'KV cache does not fit',
+    RAM_INSUFFICIENT: 'not enough system RAM for the offloaded weights',
   },
   reasons: {
     KV_POOL_EXHAUSTED: 'Weights and service buffers leave no room for the KV cache.',
@@ -259,6 +264,8 @@ export const en: Dict = {
     KV_DOES_NOT_FIT: 'The KV cache for the given context and user count does not fit.',
     DSPARK_DRAFT_DOES_NOT_FIT:
       'The DSpark draft model does not fit even with RAM offload. Disable DSpark or reduce the context.',
+    RAM_INSUFFICIENT:
+      'The weights offloaded to RAM need more memory than the "System RAM" field allows. Reduce the context, pick a smaller model, or specify more RAM.',
   },
   results: {
     eyebrow: 'Result',
@@ -452,6 +459,7 @@ export const en: Dict = {
     imagesRange: 'Images per request — integer from 0 to 32',
     targetRange: 'Target tok/s — integer from 1 to 1,000',
     utilRange: 'VRAM utilization — from 0.80 to 0.95',
+    ramRange: 'System RAM — integer from 4 to 2,048 GB',
     modelRequired: 'Select a model',
     modelDraft: 'A DSpark draft model cannot be selected as the target',
     contextOverMax: (max: number) => `Context exceeds the model maximum — ${max.toLocaleString('en-US')} tokens`,
@@ -505,6 +513,8 @@ export const en: Dict = {
       cpuNoteFull:
         'The CPU does not affect decode speed with everything in VRAM; it matters for prefill, tokenization and offload.',
       ramLarge: 'Calculated RAM exceeds 512 GB — a server platform with more channels is required.',
+      ramExceeds: (availableGb: number, requiredGb: number) =>
+        `Recommended RAM of ${requiredGb} GB exceeds the specified one (${availableGb} GB) — the configuration will not fit.`,
       ramNoteOffload: (offloadedGb: string) =>
         `${offloadedGb} GB of weights are offloaded to RAM. Minimum: offloaded weights + 6 GB for the OS and page cache, with a 1.3 factor.`,
       ramNoteFull: (ramGb: number) =>
