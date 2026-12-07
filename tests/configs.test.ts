@@ -103,4 +103,25 @@ describe('режим B: три конфигурации', () => {
       expect(config.gpu.arch, `GPU ${config.gpu.id} должна быть Blackwell`).toBe('blackwell');
     }
   });
+
+  it('10. Профиль embeddings: speed-гейт отключён — подбор проходит при недостижимом целевом темпе', () => {
+    const base = {
+      catalog,
+      model: model('qwen3-embedding-8b'),
+      quant: quant('q4_k_m'),
+      contextTokens: 8192,
+      users: 2,
+      targetToks: 10000,
+    };
+    // Целевой темп 10000 tok/s недостижим ни на одной карте: с включённым
+    // гейтом (профиль chat) подбор был бы IMPOSSIBLE, с выключенным (embeddings) — OK.
+    const embeddings = buildConfigurations({ ...base, profile: 'embeddings' });
+    expect(embeddings.status).toBe('OK');
+    expect(embeddings.min).not.toBeNull();
+    expect(embeddings.min!.kvGb).toBe(0);
+    expect(embeddings.min!.maxParallel).toBeGreaterThanOrEqual(2);
+
+    const chat = buildConfigurations({ ...base, profile: 'chat' });
+    expect(chat.status).toBe('IMPOSSIBLE');
+  });
 });

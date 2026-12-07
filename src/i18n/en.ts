@@ -134,6 +134,7 @@ export const en: Dict = {
     users: '1–10,000',
     images: 'For multimodal models: each image adds ≈1024 tokens to the context.',
     imagesEmbeddings: 'Embeddings profile: no KV cache, weights-only estimate.',
+    embeddingsProfile: 'Embeddings profile: matched by weights and bandwidth, the target rate does not apply.',
     contextQuickAria: 'Quick context selection',
     dsparkA:
       'A draft model is picked for each target model. Speedup: 1.5× for vLLM/SGLang/Basalt, 1.3× for llama.cpp; TGI does not support DSpark. Basalt includes drafters (DFlash/MTP) in the package.',

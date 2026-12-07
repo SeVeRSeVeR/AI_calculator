@@ -261,13 +261,12 @@ export const modelsRu: Record<string, ModelGuideText> = {
   },
   "mistral-small-3.2-24b": {
     "tasks": [
-      "multimodal",
       "chat"
     ],
-    "summary": "Мультимодальная модель Mistral Small 3.2 на 24B с контекстом 128K и Apache-2.0. Быстрый ассистент с vision.",
+    "summary": "Модель Mistral Small 3.2 на 24B с контекстом 128K и Apache-2.0. Быстрый ассистент с tool-calling.",
     "pros": [
       "Apache-2.0: полная свобода использования",
-      "Vision, 128K контекст и tool-calling",
+      "128K контекст и tool-calling",
       "Около 14-16 ГБ VRAM в 4-bit"
     ],
     "cons": [

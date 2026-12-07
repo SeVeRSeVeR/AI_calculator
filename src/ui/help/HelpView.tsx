@@ -139,9 +139,18 @@ export function HelpView({ route }: HelpViewProps) {
             placeholder={content.searchPlaceholder}
             aria-label={content.searchPlaceholder}
           />
-          {query.trim() ? <span className="muted help-results-count">{content.resultsCount(sections.length)}</span> : null}
+          {query.trim() ? (
+            <span className="muted help-results-count">
+              {content.resultsCount(sections.filter((section) => !section.interactive).length)}
+            </span>
+          ) : null}
         </div>
 
+        {query.trim() && sections.every((section) => section.interactive) ? (
+          <div className="help-empty" role="status">
+            {content.noResults}
+          </div>
+        ) : null}
         {sections.length === 0 ? (
           <div className="help-empty" role="status">
             {content.noResults}

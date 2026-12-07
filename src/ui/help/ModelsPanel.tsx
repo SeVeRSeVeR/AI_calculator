@@ -37,9 +37,13 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
         const model = byId.get(guide.id);
         return model ? { guide, model } : null;
       })
-      .filter((row): row is PanelRow => row !== null)
-      .filter((row) => task === 'all' || row.guide.tasks.includes(task));
-  }, [guides, catalog, task]);
+      .filter((row): row is PanelRow => row !== null);
+  }, [guides, catalog]);
+
+  const filteredRows = useMemo(
+    () => rows.filter((row) => task === 'all' || row.guide.tasks.includes(task)),
+    [rows, task],
+  );
 
   const q4 = catalog?.quantizations.find((item) => item.id === 'q4_k_m');
 
@@ -59,6 +63,8 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
     setB({ modelId: model.id });
   };
 
+  // Сравнение строится от полного списка: смена фильтра не должна
+  // выбрасывать отмеченные модели из таблицы.
   const compared = useMemo(() => {
     const byId = new Map(rows.map((row) => [row.model.id, row]));
     return compare.map((id) => byId.get(id)).filter((row): row is PanelRow => row !== null);
@@ -70,6 +76,7 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
         <button
           type="button"
           className={`chip${task === 'all' ? ' chip--active' : ''}`}
+          aria-pressed={task === 'all'}
           onClick={() => setTask('all')}
         >
           {t.models.all}
@@ -79,6 +86,7 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
             key={item}
             type="button"
             className={`chip${task === item ? ' chip--active' : ''}`}
+            aria-pressed={task === item}
             onClick={() => setTask(item)}
           >
             {t.models.tasks[item]}
@@ -135,13 +143,13 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
         </div>
       ) : null}
 
-      {rows.length === 0 ? (
+      {filteredRows.length === 0 ? (
         <div className="help-empty" role="status">
           {t.models.noModels}
         </div>
       ) : (
         <div className="models-list">
-          {rows.map(({ guide, model }) => (
+          {filteredRows.map(({ guide, model }) => (
             <article className="model-card" key={model.id}>
               <header className="model-card-head">
                 <h4>
@@ -204,7 +212,7 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
                     </a>
                   ))}
                   {guide.facts?.benchmarks?.map((benchmark) => (
-                    <a href={benchmark.url} target="_blank" rel="noreferrer" key={benchmark.url} title={locale === 'en' ? benchmark.note_en : benchmark.note_ru}>
+                    <a href={benchmark.url} target="_blank" rel="noreferrer" key={benchmark.name + benchmark.url} title={locale === 'en' ? benchmark.note_en : benchmark.note_ru}>
                       {t.models.benchmarks}: {benchmark.name}
                     </a>
                   ))}
@@ -221,9 +229,12 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
                   />
                   {compare.includes(model.id) ? t.models.compareOn : t.models.compare}
                 </label>
-                <button type="button" className="button" onClick={() => openInCalculator(model)}>
-                  {t.models.openCalc}
-                </button>
+                {/* Draft-модели недоступны в режиме B — кнопка была бы тупиком. */}
+                {model.is_draft ? null : (
+                  <button type="button" className="button" onClick={() => openInCalculator(model)}>
+                    {t.models.openCalc}
+                  </button>
+                )}
               </footer>
             </article>
           ))}

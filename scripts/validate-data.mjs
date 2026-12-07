@@ -83,6 +83,15 @@ for (const model of data.models.models) {
     console.error(`✗ ${model.id}: подозрительный head_dim=${model.head_dim}`);
     process.exit(1);
   }
+  // Мультимодальность требует оценки vision-энкодера; у текстовых/эмбеддинг-моделей поля быть не должно.
+  if (model.modality === 'multimodal' && typeof model.vision_encoder_gb !== 'number') {
+    console.error(`✗ ${model.id}: modality=multimodal без vision_encoder_gb`);
+    process.exit(1);
+  }
+  if (model.modality !== 'multimodal' && model.vision_encoder_gb !== undefined) {
+    console.error(`✗ ${model.id}: vision_encoder_gb при modality=${model.modality ?? 'text'}`);
+    process.exit(1);
+  }
 }
 if (!data.models.models.some((model) => model.moe)) {
   console.error('✗ В каталоге нет MoE-моделей');

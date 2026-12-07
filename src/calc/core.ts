@@ -82,6 +82,11 @@ export function imageContextTokens(model: Model, images?: number): number {
   return model.modality === 'multimodal' ? (images ?? 0) * VISION_TOKENS_PER_IMAGE : 0;
 }
 
+/** Нужен ли KV-кеш для пары профиль+модель (embeddings-профиль и модели-эмбеддинги — нет). */
+export function kvEnabledFor(profile: Profile | undefined, model: Model): boolean {
+  return PROFILE_SETTINGS[profile ?? 'chat'].kv && model.modality !== 'embeddings';
+}
+
 /** DSpark draft-модель для целевой модели (по dspark_target_models). */
 export function findDraftModel(models: Model[], targetModelId: string): Model | null {
   return (
@@ -201,9 +206,9 @@ export function computeFullMemory(input: MemoryInput): FullMemoryResult {
   const gpuCount = gpus.length;
   const contextTokens = effectiveContext(model, input.contextTokens + imageContextTokens(model, input.images));
   // KV-кеш нужен всем профилям кроме embeddings и моделей-эмбеддингов.
-  const kvEnabled = PROFILE_SETTINGS[input.profile ?? 'chat'].kv && model.modality !== 'embeddings';
+  const kvEnabled = kvEnabledFor(input.profile, model);
   const utilTarget = utilTargetFor(engine, input.utilTarget);
-  const vramPerGpuGb = gpuCount > 0 ? gpuCount > 0 ? minGpuVramGb(gpus) : 0 : 0;
+  const vramPerGpuGb = gpuCount > 0 ? minGpuVramGb(gpus) : 0;
   const vramPhysicalGb = totalPhysicalVramGb(gpus);
   const vramTotalGb = vramPhysicalGb * utilTarget;
   const draftWeights = isDsparkActive(engine, input.useDSpark, input.draftModel) && input.draftModel
@@ -280,7 +285,7 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   if (!engine.offload_supported || gpus.length === 0) return null;
 
   const contextTokens = effectiveContext(model, input.contextTokens + imageContextTokens(model, input.images));
-  const kvEnabled = PROFILE_SETTINGS[input.profile ?? 'chat'].kv && model.modality !== 'embeddings';
+  const kvEnabled = kvEnabledFor(input.profile, model);
   const utilTarget = utilTargetFor(engine, input.utilTarget);
   const gpuCount = gpus.length;
   const vramTotal = totalPhysicalVramGb(gpus) * utilTarget;

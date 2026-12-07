@@ -70,7 +70,7 @@ npm run smoke
 | `npm run preview` | Предпросмотр собранного `dist/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
-| `npm test` | 43 unit-тестов (Vitest) |
+| `npm test` | 45 unit-тестов (Vitest) |
 | `npm run test:watch` | Тесты в watch-режиме |
 | `npm run validate:data` | Валидация `data/*.json` по `schemas/*.json` через AJV |
 | `npm run smoke` | HTTP smoke-проверка `dist/` |
@@ -117,7 +117,7 @@ npm run smoke
 | Файл | Содержимое | Количество |
 | --- | --- | --- |
 | `data/gpus.json` | GPU: VRAM, пропускная способность, TDP, интерконнект, архитектура, цена | 30 |
-| `data/models.json` | Модели, включая MoE и draft-модели DSpark | 55 |
+| `data/models.json` | Модели, включая MoE, draft-модели DSpark и эмбеддинги | 59 |
 | `data/quantizations.json` | Квантизации GPU, GGUF и NVFP4/MXFP4 | 13 |
 | `data/engines.json` | vLLM, llama.cpp, TGI, SGLang, Basalt | 5 |
 | `data/cpus.json` | CPU: ядра, линии PCIe, TDP, цена | 12 |
@@ -150,7 +150,7 @@ npm run smoke
 
 ## Тесты
 
-43 теста в семи файлах покрывают:
+45 тестов в семи файлах покрывают:
 
 **Каталог (`tests/catalog.test.ts`):**
 1. MoE: `params_total_b > params_active_b` для всех MoE-моделей.
@@ -213,6 +213,10 @@ npm run smoke
 42. Гиды по моделям: паритет RU/EN, валидные теги направленности, покрытие всех моделей каталога.
 43. Интерактивный раздел «модели» виден при любом поиске и роутится по хэшу `#help/models`.
 
+**Ревью-покрытия (`tests/configs.test.ts`, `tests/validation.test.ts`):**
+44. Профиль embeddings: speed-гейт отключён — подбор проходит при недостижимом целевом темпе (chat при том же запросе — IMPOSSIBLE).
+45. Параметр `images`: парсинг 0..32 в обе формы, мусор выставляет ignored, share-link опускает дефолтный 0.
+
 Расхождения с иллюстративными ожиданиями из исходного ТЗ зафиксированы в `ASSUMPTIONS.md`.
 
 ## CI и деплой на GitHub Pages
@@ -259,7 +263,7 @@ MIT. См. [LICENSE](LICENSE).
 
 - [x] Только статические файлы, без бэкенда, секретов и CDN.
 - [x] Режимы A и B.
-- [x] Формулы §4 в чистых функциях, 43 теста проходят.
+- [x] Формулы §4 в чистых функциях, 45 тестов проходят.
 - [x] Per-GPU fit; MoE total/active; `head_dim` из каталога; `util_target` из движка; фильтр GPU по архитектуре движка.
 - [x] Каталог: 30 GPU, 55 моделей, 13 квантизаций, 5 движков, 12 CPU; JSON-схемы и AJV в CI.
 - [x] Распределение VRAM, сортировка, пустые состояния, рекомендации платформы, предупреждения мульти-GPU.

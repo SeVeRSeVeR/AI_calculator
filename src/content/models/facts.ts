@@ -328,11 +328,11 @@ export const modelFacts: Record<string, ModelGuideFacts> = {
   },
   "mistral-small-3.2-24b": {
     "hf": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506",
-    "docs": "https://docs.mistral.ai/",
+    "docs": "https://mistral.ai/news/mistral-small-3",
     "extra_links": [
       {
         "label": "GitHub",
-        "url": "https://github.com/mistralai"
+        "url": "https://github.com/mistralai/mistral-common"
       }
     ],
     "benchmarks": [
@@ -341,12 +341,6 @@ export const modelFacts: Record<string, ModelGuideFacts> = {
         "url": "https://lmarena.ai/",
         "note_ru": "Краудсорсинговый Elo-рейтинг чат-моделей",
         "note_en": "Crowd-voted Elo ranking of chat models"
-      },
-      {
-        "name": "LongBench",
-        "url": "https://github.com/THUDM/LongBench",
-        "note_ru": "Бенчмарк понимания длинного контекста",
-        "note_en": "Benchmark for long-context understanding"
       }
     ]
   },
@@ -659,6 +653,54 @@ export const modelFacts: Record<string, ModelGuideFacts> = {
         "url": "https://huggingface.co/spaces/mteb/leaderboard",
         "note_ru": "Лидерборд эмбеддинг-моделей по множеству задач",
         "note_en": "Leaderboard for embedding models across many tasks"
+      }
+    ]
+  },
+  "llama-4-scout": {
+    "hf": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    "docs": "https://ai.meta.com/blog/meta-llama-4/",
+    "extra_links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/meta-llama/llama"
+      }
+    ],
+    "benchmarks": [
+      {
+        "name": "LMArena (Chatbot Arena)",
+        "url": "https://lmarena.ai/",
+        "note_ru": "Краудсорсинговый Elo-рейтинг чат-моделей",
+        "note_en": "Crowd-voted Elo ranking of chat models"
+      },
+      {
+        "name": "LongBench",
+        "url": "https://github.com/THUDM/LongBench",
+        "note_ru": "Бенчмарк понимания длинного контекста",
+        "note_en": "Benchmark for long-context understanding"
+      }
+    ]
+  },
+  "llama-4-maverick": {
+    "hf": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+    "docs": "https://ai.meta.com/blog/meta-llama-4/",
+    "extra_links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/meta-llama/llama"
+      }
+    ],
+    "benchmarks": [
+      {
+        "name": "LMArena (Chatbot Arena)",
+        "url": "https://lmarena.ai/",
+        "note_ru": "Краудсорсинговый Elo-рейтинг чат-моделей",
+        "note_en": "Crowd-voted Elo ranking of chat models"
+      },
+      {
+        "name": "LongBench",
+        "url": "https://github.com/THUDM/LongBench",
+        "note_ru": "Бенчмарк понимания длинного контекста",
+        "note_en": "Benchmark for long-context understanding"
       }
     ]
   }

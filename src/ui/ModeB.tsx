@@ -170,7 +170,11 @@ export function ModeB() {
                   <option key={profile} value={profile}>{t.profiles[profile]}</option>
                 ))}
               </select>
-              <p className="field-hint">{t.hints.profileRecommended(PROFILE_SETTINGS[b.profile].targetToks)}</p>
+              <p className="field-hint">
+                {b.profile === 'embeddings'
+                  ? t.hints.embeddingsProfile
+                  : t.hints.profileRecommended(PROFILE_SETTINGS[b.profile].targetToks)}
+              </p>
             </div>
           </div>
 

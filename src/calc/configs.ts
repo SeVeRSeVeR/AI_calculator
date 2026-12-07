@@ -8,6 +8,8 @@ import {
   effectiveContext,
   estimateSpeed,
   findDraftModel,
+  imageContextTokens,
+  kvEnabledFor,
   round,
   sum,
   totalPhysicalVramGb,
@@ -266,6 +268,8 @@ function pickMinConfigs(
   const { catalog, model, quant, contextTokens, users, targetToks, profile, images, useDSpark, draftModel } = req;
   // ASSUMPTION: для профиля embeddings скорость-гейт не применяем — метрика throughput, а не tok/s decode.
   const speedGate = profile !== 'embeddings';
+  // Без KV-кеша (embeddings) остаток VRAM под KV не требуется.
+  const kvEnabled = kvEnabledFor(profile, model);
   const candidates: HardwareConfig[] = [];
   for (const combo of combos) {
     const full = computeFullMemory({
@@ -292,7 +296,7 @@ function pickMinConfigs(
     });
     const fullOk =
       full.fitPerGpu &&
-      full.kvPoolGb > 0 &&
+      (!kvEnabled || full.kvPoolGb > 0) &&
       full.maxParallel >= users &&
       (!speedGate || fullSpeedEstimate.tokPerSeq >= targetToks * 0.5);
 
@@ -347,6 +351,7 @@ function pickOptimalConfig(
 ): HardwareConfig | null {
   const { catalog, model, quant, contextTokens, users, targetToks, profile, images, useDSpark, draftModel } = req;
   const speedGate = profile !== 'embeddings';
+  const kvEnabled = kvEnabledFor(profile, model);
   const candidates: HardwareConfig[] = [];
   for (const combo of combos) {
     if (totalPhysicalVramGb(combo.gpus) < minVram) continue;
@@ -363,7 +368,7 @@ function pickOptimalConfig(
       useDSpark,
       draftModel,
     });
-    if (!full.fitPerGpu || full.kvPoolGb <= 0) continue;
+    if (!full.fitPerGpu || (kvEnabled && full.kvPoolGb <= 0)) continue;
     if (full.maxParallel < users) continue;
     if (full.spareRatio < 0.15) continue;
     const speed = estimateSpeed({
@@ -398,6 +403,7 @@ function pickMaxConfig(
 ): HardwareConfig | null {
   const { catalog, model, quant, users, targetToks, profile, images, useDSpark, draftModel } = req;
   const speedGate = profile !== 'embeddings';
+  const kvEnabled = kvEnabledFor(profile, model);
   const targetVram = optimal.physicalVramGb * 1.5;
   const targetParallel = Math.max(users * 2, optimal.maxParallel * 2);
   const scored: HardwareConfig[] = [];
@@ -418,7 +424,7 @@ function pickMaxConfig(
       useDSpark,
       draftModel,
     });
-    if (!full.fitPerGpu || full.kvPoolGb <= 0) continue;
+    if (!full.fitPerGpu || (kvEnabled && full.kvPoolGb <= 0)) continue;
     if (full.spareRatio < 0.4) continue;
     if (full.maxParallel < targetParallel) continue;
     const speed = estimateSpeed({
@@ -464,7 +470,7 @@ function pickMaxConfig(
       useDSpark,
       draftModel,
     });
-    if (!full.fitPerGpu || full.kvPoolGb <= 0) continue;
+    if (!full.fitPerGpu || (kvEnabled && full.kvPoolGb <= 0)) continue;
     all.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
   const largest = all.sort((a, b) => b.physicalVramGb - a.physicalVramGb || priceOf(a) - priceOf(b))[0];
@@ -553,6 +559,7 @@ function smallerModelRecommendations(req: ModeBRequest, combos: Combo[]): Recomm
       contextTokens,
       users,
       profile,
+      images: req.images,
       utilTarget: 0.9,
       useDSpark: req.useDSpark,
       draftModel: req.useDSpark ? findDraftModel(catalog.models, candidate.id) : null,
@@ -576,7 +583,11 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
   const { catalog, model, quant, users, targetToks } = req;
   const dict = req.dict ?? ru;
   const engine = engineForQuant(catalog, quant);
+  // База расчёта: computeFullMemory сам прибавляет токены изображений,
+  // поэтому сюда кладём контекст без них (иначе двойной учёт).
   const contextTokens = effectiveContext(model, req.contextTokens);
+  // Отображаемый эффективный контекст — с токенами изображений, как в KV-расчёте.
+  const displayContext = effectiveContext(model, req.contextTokens + imageContextTokens(model, req.images));
   const draftModel = req.useDSpark ? findDraftModel(catalog.models, model.id) : null;
   const effectiveReq: ModeBRequest = { ...req, contextTokens, draftModel };
   const combos = listCombos(catalog, engine);
@@ -615,14 +626,14 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
       engine,
       model,
       quant,
-      contextTokens,
+      contextTokens: displayContext,
       users,
       targetToks,
       min,
       optimal: null,
       max: null,
       maxEqualsOptimal: false,
-      reason: dict.calc.impossibleReason(users, contextTokens, quant.name),
+      reason: dict.calc.impossibleReason(users, displayContext, quant.name),
       recommendations,
     };
   }
@@ -649,7 +660,7 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
     engine,
     model,
     quant,
-    contextTokens,
+    contextTokens: displayContext,
     users,
     targetToks,
     min,

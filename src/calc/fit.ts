@@ -7,6 +7,7 @@ import {
   estimateSpeed,
   findDraftModel,
   isDsparkActive,
+  kvEnabledFor,
   type FullMemoryResult,
   type MemoryInput,
   type OffloadResult,
@@ -58,10 +59,12 @@ export function statusRank(status: FitStatus): number {
 export function evaluateModel(input: EvaluationInput): ModelEvaluation {
   const full = computeFullMemory(input);
   const offload = computeOffloadMemory(input);
+  const kvEnabled = kvEnabledFor(input.profile, input.model);
   let status: FitStatus = 'NO_FIT';
   let reason: FitReason = 'KV_POOL_EXHAUSTED';
 
-  if (full.fitPerGpu && full.kvPoolGb > 0) {
+  // Без KV-кеша (embeddings) достаточно fitPerGpu: остаток под KV не требуется.
+  if (full.fitPerGpu && (!kvEnabled || full.kvPoolGb > 0)) {
     // §4.10: запас VRAM = KV_pool / VRAM_total.
     status = full.spareRatio >= 0.15 ? 'FITS_FULL' : 'FITS_TIGHT';
     reason = 'OK';
@@ -78,7 +81,7 @@ export function evaluateModel(input: EvaluationInput): ModelEvaluation {
     } else {
       reason = 'KV_DOES_NOT_FIT';
     }
-  } else if (full.kvPoolGb <= 0 || full.kvRequiredGb > full.kvPoolGb) {
+  } else if (kvEnabled && (full.kvPoolGb <= 0 || full.kvRequiredGb > full.kvPoolGb)) {
     reason = 'KV_POOL_EXHAUSTED';
   } else if (!full.fitPerGpu) {
     reason = 'PER_GPU_OVERFLOW';
@@ -93,7 +96,8 @@ export function evaluateModel(input: EvaluationInput): ModelEvaluation {
     const noDraftFull = computeFullMemory(noDraftInput);
     const noDraftOffload = computeOffloadMemory(noDraftInput);
     const targetWouldFit =
-      (noDraftFull.fitPerGpu && noDraftFull.kvPoolGb > 0) || Boolean(noDraftOffload?.feasible);
+      (noDraftFull.fitPerGpu && (!kvEnabled || noDraftFull.kvPoolGb > 0)) ||
+      Boolean(noDraftOffload?.feasible);
     if (targetWouldFit) reason = 'DSPARK_DRAFT_DOES_NOT_FIT';
   }
 

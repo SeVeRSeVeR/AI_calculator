@@ -116,4 +116,27 @@ describe('валидация и ссылки', () => {
     expect(merged.a.engineId).toBe('llama_cpp');
     expect(merged.a.quantId).toBe('q4_k_m');
   });
+
+  it('14. Параметр images: 0..32 парсится в обе формы, мусор выставляет ignored', () => {
+    const seed = withWindow('?mode=a&images=4', () => readSeed());
+    expect(seed?.a?.images).toBe(4);
+    expect(seed?.b?.images).toBe(4);
+    expect(seed?.ignored).toBe(false);
+
+    // Значение вне диапазона → ignored, форма остаётся с дефолтом 0.
+    const bad = withWindow('?mode=a&images=99', () => readSeed());
+    expect(bad?.ignored).toBe(true);
+    const mergedBad = mergeSeed(catalog, bad);
+    expect(mergedBad.a.images).toBe(0);
+
+    // Ноль валиден.
+    const zero = withWindow('?mode=a&images=0', () => readSeed());
+    expect(zero?.a?.images).toBe(0);
+    expect(zero?.ignored).toBe(false);
+
+    // Share-link: images ≠ 0 попадает в параметры, 0 намеренно опускается.
+    const b = { ...DEFAULT_MODE_B, modelId: 'llama-3.1-8b', images: 3 };
+    expect(buildShareParams('b', DEFAULT_MODE_A, b).get('images')).toBe('3');
+    expect(buildShareParams('b', DEFAULT_MODE_A, { ...b, images: 0 }).has('images')).toBe(false);
+  });
 });
