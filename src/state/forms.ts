@@ -1,6 +1,6 @@
 import type { Profile } from '../data/types';
 
-export type Mode = 'a' | 'b';
+export type Mode = 'a' | 'b' | 'c';
 
 export interface ModeAForm {
   gpuId: string;
@@ -56,3 +56,35 @@ export const DEFAULT_MODE_B: ModeBForm = {
 
 export const STORAGE_KEY = 'llmcalc.v1';
 export const PROFILES: Profile[] = ['chat', 'rag', 'code', 'batch', 'agent', 'reasoning', 'embeddings'];
+
+/** Одна аппаратная конфигурация в режиме сравнения. */
+export interface CompareConfigForm {
+  gpuId: string;
+  gpuCount: number | '';
+  engineId: string;
+  modelId: string;
+  quantId: string;
+}
+
+/**
+ * Режим сравнения: общая нагрузка (контекст, пользователи, профиль)
+ * и до трёх конфигураций железа с моделью.
+ */
+export interface CompareForm {
+  context: number | '';
+  users: number | '';
+  profile: Profile;
+  configs: CompareConfigForm[];
+}
+
+export const MAX_COMPARE_CONFIGS = 3;
+
+export const DEFAULT_COMPARE: CompareForm = {
+  context: 8192,
+  users: 1,
+  profile: 'chat',
+  configs: [
+    { gpuId: 'rtx4090', gpuCount: 1, engineId: 'vllm', modelId: 'qwen3-8b', quantId: 'awq_4bit' },
+    { gpuId: 'rtx3090', gpuCount: 2, engineId: 'vllm', modelId: 'qwen3-8b', quantId: 'awq_4bit' },
+  ],
+};

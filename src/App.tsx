@@ -10,6 +10,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MoonIcon, SunIcon } from './ui/icons';
 import { ModeA } from './ui/ModeA';
 import { ModeB } from './ui/ModeB';
+import { ModeC } from './ui/ModeC';
 
 const repo = __REPO_URL__.replace(/\/$/, '');
 
@@ -181,6 +182,18 @@ export function App() {
           <span className="mode-tab-kicker">{t.modes.bKicker}</span>
           <span>{t.modes.b}</span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-c"
+          aria-selected={mode === 'c'}
+          aria-controls="panel-c"
+          className={`mode-tab${mode === 'c' ? ' active' : ''}`}
+          onClick={() => setMode('c')}
+        >
+          <span className="mode-tab-kicker">{t.modes.cKicker}</span>
+          <span>{t.modes.c}</span>
+        </button>
       </nav>
 
       <main id="main">
@@ -202,9 +215,13 @@ export function App() {
           <div id="panel-a" role="tabpanel" aria-labelledby="tab-a">
             <ModeA />
           </div>
-        ) : (
+        ) : mode === 'b' ? (
           <div id="panel-b" role="tabpanel" aria-labelledby="tab-b">
             <ModeB />
+          </div>
+        ) : (
+          <div id="panel-c" role="tabpanel" aria-labelledby="tab-c">
+            <ModeC />
           </div>
         )}
       </main>

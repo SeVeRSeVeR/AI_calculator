@@ -5,8 +5,10 @@ import { buildConfigurations, type ModeBResult } from '../calc/configs';
 import { defaultQuantForEngine, loadCatalog, quantizationsForEngine } from '../data/loader';
 import { dictionaries, detectLocale, type Locale } from '../i18n/index';
 import {
+  DEFAULT_COMPARE,
   DEFAULT_MODE_A,
   DEFAULT_MODE_B,
+  type CompareForm,
   type Mode,
   type ModeAForm,
   type ModeBForm,
@@ -32,6 +34,7 @@ interface AppState {
   mode: Mode;
   a: ModeAForm;
   b: ModeBForm;
+  c: CompareForm;
   advanced: boolean;
   attempted: boolean;
   resultA: ModelEvaluation[] | null;
@@ -46,6 +49,7 @@ interface AppState {
   setLocale: (locale: Locale) => void;
   setA: (patch: Partial<ModeAForm>) => void;
   setB: (patch: Partial<ModeBForm>) => void;
+  setC: (patch: Partial<CompareForm>) => void;
   setAdvanced: (open: boolean) => void;
   setSelectedModel: (id: string | null) => void;
   calculate: () => void;
@@ -79,6 +83,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   mode: initialSeed?.mode ?? 'a',
   a: { ...DEFAULT_MODE_A },
   b: { ...DEFAULT_MODE_B },
+  c: { ...DEFAULT_COMPARE, configs: DEFAULT_COMPARE.configs.map((config) => ({ ...config })) },
   advanced: false,
   attempted: false,
   resultA: null,
@@ -107,6 +112,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (merged.mode === 'a') {
         const valid = validateModeA(merged.a, catalog, dict).valid;
         if (valid) get().calculate();
+      } else if (merged.mode === 'c') {
+        // Режим сравнения считается в ModeC напрямую из формы; автозапуск не нужен.
+        set({ attempted: false });
       } else {
         const model = catalog.models.find((item) => item.id === merged.b.modelId);
         const valid = validateModeB(merged.b, catalog, model, dict).valid;
@@ -152,6 +160,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setB: (patch) => set({ b: { ...get().b, ...patch }, resultB: null }),
 
+  setC: (patch) => set({ c: { ...get().c, ...patch } }),
+
   setAdvanced: (open) => set({ advanced: open }),
 
   setSelectedModel: (id) => set({ selectedModelId: id }),
@@ -160,6 +170,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { a, b, catalog, mode, locale } = get();
     if (!catalog) return;
     const dict = dictionaries[locale];
+    if (mode === 'c') {
+      // Таблица сравнения строится в ModeC через buildComparison; здесь только фиксируем режим.
+      set({ attempted: true, mode: 'c' });
+      return;
+    }
     if (mode === 'a') {
       const validation = validateModeA(a, catalog, dict);
       if (!validation.valid) {
@@ -222,6 +237,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       mode: 'a',
       a: { ...DEFAULT_MODE_A },
       b: { ...DEFAULT_MODE_B },
+      c: { ...DEFAULT_COMPARE, configs: DEFAULT_COMPARE.configs.map((config) => ({ ...config })) },
       advanced: false,
       attempted: false,
       resultA: null,
@@ -269,15 +285,20 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   dismissNotice: () => set({ notice: null }),
 
-  getShareUrl: () => shareUrl(get().mode, get().a, get().b, get().locale),
+  getShareUrl: () => shareUrl(get().mode, get().a, get().b, get().locale, get().c),
 }));
 
 if (typeof window !== 'undefined') {
   applyDocumentLocale(useAppStore.getState().locale);
   useAppStore.subscribe((state, previous) => {
     if (state.status !== 'ready') return;
-    if (state.a !== previous.a || state.b !== previous.b || state.mode !== previous.mode) {
-      persistState(state.mode, state.a, state.b);
+    if (
+      state.a !== previous.a ||
+      state.b !== previous.b ||
+      state.c !== previous.c ||
+      state.mode !== previous.mode
+    ) {
+      persistState(state.mode, state.a, state.b, state.c);
     }
   });
 }

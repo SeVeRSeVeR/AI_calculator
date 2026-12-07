@@ -403,7 +403,7 @@ code {
 /* Tabs */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   padding: 6px;
   border: 1px solid var(--border);
@@ -856,6 +856,93 @@ input::placeholder {
   gap: 8px;
   padding: 12px 20px 16px;
   border-top: 1px solid var(--border);
+}
+
+/* Режим сравнения: форма + таблица в одну колонку */
+.layout--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.compare-load {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-load h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.compare-config {
+  margin: 0 0 14px;
+  padding: 14px 16px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 12px);
+  min-width: 0;
+}
+.compare-config-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.compare-config-remove {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.compare-add {
+  width: 100%;
+  margin-top: 4px;
+}
+.compare-incomplete-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.compare-table-wrap {
+  overflow-x: auto;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.compare-table th,
+.compare-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.compare-table thead th {
+  font-size: 13px;
+}
+.compare-table thead th:first-child {
+  width: 190px;
+}
+.compare-th-sub {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: normal;
+}
+.compare-table tbody th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.compare-table tbody tr:hover td,
+.compare-table tbody tr:hover th {
+  background: var(--hover-wash);
+}
+.compare-best {
+  color: var(--ok-text);
+  font-weight: 600;
 }
 .button[aria-pressed="true"] {
   border-color: var(--accent);

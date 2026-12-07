@@ -1,5 +1,16 @@
 import type { Catalog } from '../data/types';
-import { DEFAULT_MODE_A, DEFAULT_MODE_B, PROFILES, type Mode, type ModeAForm, type ModeBForm } from './forms';
+import {
+  DEFAULT_COMPARE,
+  DEFAULT_MODE_A,
+  DEFAULT_MODE_B,
+  MAX_COMPARE_CONFIGS,
+  PROFILES,
+  type CompareConfigForm,
+  type CompareForm,
+  type Mode,
+  type ModeAForm,
+  type ModeBForm,
+} from './forms';
 import type { Seed } from './query';
 import { defaultQuantForEngine } from '../data/loader';
 
@@ -15,21 +26,27 @@ export function mergeSeed(
   mode: Mode;
   a: ModeAForm;
   b: ModeBForm;
+  c: CompareForm;
   ignored: boolean;
 } {
   const a: ModeAForm = { ...DEFAULT_MODE_A };
   const b: ModeBForm = { ...DEFAULT_MODE_B };
+  const c: CompareForm = {
+    ...DEFAULT_COMPARE,
+    configs: DEFAULT_COMPARE.configs.map((config) => ({ ...config })),
+  };
   let mode: Mode = seed?.mode ?? 'a';
   let ignored = seed?.ignored ?? false;
 
-  if (!seed) return { mode, a, b, ignored };
+  if (!seed) return { mode, a, b, c, ignored };
 
   const rawA = seed.a ?? {};
   const rawB = seed.b ?? {};
+  const rawC = seed.c ?? {};
   // Общие query-параметры (ctx, u, q, profile) применяются к обеим формам.
   // Предупреждаем о несовместимости только для активного режима, иначе
   // корректная ссылка режима B ругалась бы на q из формы A и наоборот.
-  const activeMode: Mode = seed.mode ?? (rawB.modelId ? 'b' : 'a');
+  const activeMode: Mode = seed.mode ?? (rawC.configs ? 'c' : rawB.modelId ? 'b' : 'a');
 
   if (rawA.engineId) {
     if (catalog.engines.some((engine) => engine.id === rawA.engineId)) a.engineId = rawA.engineId;
@@ -80,8 +97,38 @@ export function mergeSeed(
   if (rawB.profile && PROFILES.includes(rawB.profile)) b.profile = rawB.profile;
   if (typeof rawB.useDSpark === 'boolean') b.useDSpark = rawB.useDSpark;
 
-  if (seed.mode === 'b' || b.modelId) mode = 'b';
-  if (seed.mode === 'a') mode = 'a';
+  // Конфигурации сравнения: каждая валидируется по каталогу; невалидные отбрасываются,
+  // при пустом результате — дефолтные две конфигурации.
+  c.context = clampInt(rawC.context ?? c.context, 1, 1_048_576, 8192);
+  c.users = clampInt(rawC.users ?? c.users, 1, 10_000, 1);
+  if (rawC.profile && PROFILES.includes(rawC.profile)) c.profile = rawC.profile;
+  if (rawC.configs) {
+    const validated: CompareConfigForm[] = [];
+    for (const config of rawC.configs.slice(0, MAX_COMPARE_CONFIGS)) {
+      const gpuOk = catalog.gpus.some((gpu) => gpu.id === config.gpuId);
+      const engineOk = catalog.engines.some((engine) => engine.id === config.engineId);
+      const modelOk = catalog.models.some((model) => model.id === config.modelId && !model.is_draft);
+      const quantOk = catalog.quantizations.some((quant) => quant.id === config.quantId);
+      if (gpuOk && engineOk && modelOk && quantOk) {
+        validated.push({
+          gpuId: config.gpuId,
+          gpuCount: clampInt(config.gpuCount ?? 1, 1, 8, 1),
+          engineId: config.engineId,
+          modelId: config.modelId,
+          quantId: config.quantId,
+        });
+      } else if (activeMode === 'c') {
+        ignored = true;
+      }
+    }
+    if (validated.length > 0) c.configs = validated;
+    else if (activeMode === 'c') ignored = true;
+  }
 
-  return { mode, a, b, ignored };
+  if (seed.mode === 'c') mode = 'c';
+  else if (seed.mode === 'b' || b.modelId) mode = 'b';
+  else if (seed.mode === 'a') mode = 'a';
+  else if (rawC.configs) mode = 'c';
+
+  return { mode, a, b, c, ignored };
 }

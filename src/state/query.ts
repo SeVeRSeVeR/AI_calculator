@@ -1,10 +1,14 @@
 import type { Profile } from '../data/types';
 import { isLocale, type Locale } from '../i18n/index';
 import {
+  DEFAULT_COMPARE,
   DEFAULT_MODE_A,
   DEFAULT_MODE_B,
+  MAX_COMPARE_CONFIGS,
   PROFILES,
   STORAGE_KEY,
+  type CompareConfigForm,
+  type CompareForm,
   type Mode,
   type ModeAForm,
   type ModeBForm,
@@ -14,6 +18,7 @@ export interface Seed {
   mode?: Mode;
   a?: Partial<ModeAForm>;
   b?: Partial<ModeBForm>;
+  c?: Partial<CompareForm>;
   /** ?lang= из query — имеет приоритет над localStorage и автоопределением. */
   lang?: Locale;
   fromQuery: boolean;
@@ -36,7 +41,7 @@ function parseFloatParam(raw: string | null, min: number, max: number): number |
 }
 
 const QUERY_KEYS = new Set([
-  'mode', 'gpu', 'n', 'ctx', 'u', 'images', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds', 'lang',
+  'mode', 'gpu', 'n', 'ctx', 'u', 'images', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds', 'lang', 'cmp',
 ]);
 
 export function readSeed(): Seed | null {
@@ -48,6 +53,7 @@ export function readSeed(): Seed | null {
   const a: Partial<ModeAForm> = {};
   const b: Partial<ModeBForm> = {};
   let lang: Locale | undefined;
+  let c: Partial<CompareForm> | undefined;
   let ignored = false;
 
   for (const key of params.keys()) {
@@ -63,7 +69,7 @@ export function readSeed(): Seed | null {
 
   const modeRaw = params.get('mode');
   let mode: Mode | undefined;
-  if (modeRaw === 'a' || modeRaw === 'b') mode = modeRaw;
+  if (modeRaw === 'a' || modeRaw === 'b' || modeRaw === 'c') mode = modeRaw;
   else if (modeRaw !== null) ignored = true;
 
   const gpu = params.get('gpu');
@@ -131,14 +137,22 @@ export function readSeed(): Seed | null {
     b.useDSpark = false;
   } else if (ds !== null) ignored = true;
 
+  const cmpRaw = params.get('cmp');
+  if (cmpRaw !== null) {
+    const parsedCmp = parseCompareParam(cmpRaw);
+    if (parsedCmp) c = parsedCmp;
+    else ignored = true;
+  }
+
   if (!mode) {
-    if (model || b.modelId) mode = 'b';
+    if (c) mode = 'c';
+    else if (model || b.modelId) mode = 'b';
     else if (gpu || a.gpuId) mode = 'a';
   }
 
   if (ignoredKeys.length > 0) ignored = true;
 
-  return { mode, a, b, lang, fromQuery: true, ignored };
+  return { mode, a, b, c, lang, fromQuery: true, ignored };
 }
 
 function readStoredSeed(): Seed | null {
@@ -149,12 +163,14 @@ function readStoredSeed(): Seed | null {
       mode?: Mode;
       a?: Partial<ModeAForm>;
       b?: Partial<ModeBForm>;
+      c?: unknown;
     };
     if (!parsed || typeof parsed !== 'object') return null;
     return {
-      mode: parsed.mode === 'a' || parsed.mode === 'b' ? parsed.mode : undefined,
+      mode: parsed.mode === 'a' || parsed.mode === 'b' || parsed.mode === 'c' ? parsed.mode : undefined,
       a: sanitizeStoredA(parsed.a),
       b: sanitizeStoredB(parsed.b),
+      c: sanitizeStoredC(parsed.c),
       fromQuery: false,
       ignored: false,
     };
@@ -194,7 +210,69 @@ function sanitizeStoredB(raw: Partial<ModeBForm> | undefined): Partial<ModeBForm
   return out;
 }
 
-export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale): URLSearchParams {
+/** Компактная схема cmp-параметра: { c, u, p, k: [[gpuId, gpuCount, engineId, modelId, quantId], …] }. */
+interface CompareParam {
+  c?: number;
+  u?: number;
+  p?: Profile;
+  k?: unknown[];
+}
+
+/** Элемент k: массив из 5 строк/числа; невалидный элемент → null. */
+function sanitizeCompareConfig(raw: unknown): CompareConfigForm | null {
+  if (!Array.isArray(raw) || raw.length !== 5) return null;
+  const [gpuId, gpuCount, engineId, modelId, quantId] = raw as unknown[];
+  if (
+    typeof gpuId !== 'string' ||
+    typeof engineId !== 'string' ||
+    typeof modelId !== 'string' ||
+    typeof quantId !== 'string'
+  ) {
+    return null;
+  }
+  const count = typeof gpuCount === 'number' ? parseInteger(String(gpuCount), 1, 8) : undefined;
+  return { gpuId, gpuCount: count ?? 1, engineId, modelId, quantId };
+}
+
+function parseCompareParam(raw: string): Partial<CompareForm> | null {
+  try {
+    const parsed = JSON.parse(raw) as CompareParam;
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.k)) return null;
+    const configs = parsed.k.slice(0, MAX_COMPARE_CONFIGS).map(sanitizeCompareConfig);
+    if (configs.length === 0 || configs.some((config) => config === null)) return null;
+    const out: Partial<CompareForm> = { configs: configs as CompareConfigForm[] };
+    const context = typeof parsed.c === 'number' ? parseInteger(String(parsed.c), 1, 1_048_576) : undefined;
+    const users = typeof parsed.u === 'number' ? parseInteger(String(parsed.u), 1, 10_000) : undefined;
+    if (context !== undefined) out.context = context;
+    if (users !== undefined) out.users = users;
+    if (parsed.p && PROFILES.includes(parsed.p)) out.profile = parsed.p;
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Sanitization сохранённой формы сравнения (localStorage). */
+function sanitizeStoredC(raw: unknown): Partial<CompareForm> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const parsed = raw as Partial<CompareForm>;
+  const out: Partial<CompareForm> = {};
+  if (typeof parsed.context === 'number') out.context = parsed.context;
+  if (typeof parsed.users === 'number') out.users = parsed.users;
+  if (parsed.profile && PROFILES.includes(parsed.profile)) out.profile = parsed.profile;
+  if (Array.isArray(parsed.configs)) {
+    const configs = parsed.configs
+      .slice(0, MAX_COMPARE_CONFIGS)
+      .map((config) =>
+        sanitizeCompareConfig([config.gpuId, config.gpuCount, config.engineId, config.modelId, config.quantId]),
+      )
+      .filter((config): config is CompareConfigForm => config !== null);
+    if (configs.length > 0) out.configs = configs;
+  }
+  return out;
+}
+
+export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale, compare?: CompareForm): URLSearchParams {
   const params = new URLSearchParams();
   params.set('mode', mode);
   if (locale) params.set('lang', locale);
@@ -211,6 +289,26 @@ export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?
     if (a.utilTarget !== '') params.set('util', String(a.utilTarget));
     if (a.targetToks !== '') params.set('target', String(a.targetToks));
     if (a.useDSpark) params.set('ds', '1');
+  } else if (mode === 'c' && compare) {
+    // Режим сравнения: общая нагрузка + компактный JSON конфигураций.
+    if (compare.context !== '') params.set('ctx', String(compare.context));
+    if (compare.users !== '') params.set('u', String(compare.users));
+    params.set('profile', compare.profile);
+    params.set(
+      'cmp',
+      JSON.stringify({
+        c: compare.context === '' ? undefined : compare.context,
+        u: compare.users === '' ? undefined : compare.users,
+        p: compare.profile,
+        k: compare.configs.map((config) => [
+          config.gpuId,
+          config.gpuCount,
+          config.engineId,
+          config.modelId,
+          config.quantId,
+        ]),
+      }),
+    );
   } else {
     if (b.modelId) params.set('model', b.modelId);
     if (b.quantId) params.set('q', b.quantId);
@@ -225,16 +323,16 @@ export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?
   return params;
 }
 
-export function shareUrl(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale): string {
+export function shareUrl(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale, compare?: CompareForm): string {
   const url = new URL(window.location.href);
-  url.search = buildShareParams(mode, a, b, locale).toString();
+  url.search = buildShareParams(mode, a, b, locale, compare).toString();
   url.hash = '';
   return url.toString();
 }
 
-export function persistState(mode: Mode, a: ModeAForm, b: ModeBForm): void {
+export function persistState(mode: Mode, a: ModeAForm, b: ModeBForm, compare?: CompareForm): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, a, b }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, a, b, c: compare }));
   } catch {
     // localStorage может быть недоступен в приватном режиме — молча пропускаем.
   }
@@ -268,6 +366,6 @@ export function clearStoredState(): void {
   }
 }
 
-export function defaults(): { a: ModeAForm; b: ModeBForm } {
-  return { a: { ...DEFAULT_MODE_A }, b: { ...DEFAULT_MODE_B } };
+export function defaults(): { a: ModeAForm; b: ModeBForm; c: CompareForm } {
+  return { a: { ...DEFAULT_MODE_A }, b: { ...DEFAULT_MODE_B }, c: { ...DEFAULT_COMPARE, configs: DEFAULT_COMPARE.configs.map((config) => ({ ...config })) } };
 }
