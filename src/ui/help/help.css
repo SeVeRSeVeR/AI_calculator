@@ -295,6 +295,7 @@
 .model-links a { color: #5eead4; text-decoration: none; border-bottom: 1px dotted rgba(94, 234, 212, 0.5); }
 .model-card-actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
 .model-compare-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c3d0e2; cursor: pointer; }
+.model-compare-toggle input[type='checkbox'] { width: 18px; min-height: 18px; height: 18px; padding: 0; margin: 0; accent-color: #5eead4; cursor: pointer; flex: 0 0 auto; }
 .help-nav-title--button { background: none; border: none; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .help-nav-title--button.active { color: #5eead4; }
 @media (max-width: 720px) { .model-proscons { grid-template-columns: 1fr; } }
