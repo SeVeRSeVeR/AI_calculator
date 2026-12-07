@@ -5,6 +5,7 @@ import { useAppStore } from './state/store';
 import { useHelpRoute } from './state/help';
 import { Disclaimer } from './ui/Disclaimer';
 import { HelpView } from './ui/help/HelpView';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 import { ModeA } from './ui/ModeA';
 import { ModeB } from './ui/ModeB';
 
@@ -32,6 +33,7 @@ export function App() {
   const { t } = useI18n();
 
   const [toast, setToast] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -75,10 +77,13 @@ export function App() {
   };
 
   const reset = () => {
-    if (window.confirm(t.actions.confirmReset)) {
-      resetAll();
-      showToast(t.actions.toastReset);
-    }
+    setConfirmOpen(true);
+  };
+
+  const confirmReset = () => {
+    setConfirmOpen(false);
+    resetAll();
+    showToast(t.actions.toastReset);
   };
 
   return (
@@ -217,6 +222,17 @@ export function App() {
       </div>
 
       {helpRoute.open ? <HelpView route={helpRoute} /> : null}
+
+      {confirmOpen ? (
+        <ConfirmDialog
+          title={t.actions.resetTitle}
+          message={t.actions.confirmReset}
+          confirmLabel={t.actions.resetConfirm}
+          cancelLabel={t.actions.cancel}
+          onConfirm={confirmReset}
+          onCancel={() => setConfirmOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
