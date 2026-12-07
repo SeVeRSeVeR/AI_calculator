@@ -11,7 +11,7 @@ const pairs = [
   ['gpus', 15],
   ['models', 25],
   ['quantizations', 13],
-  ['engines', 5],
+  ['engines', 6],
   ['cpus', 10],
 ];
 

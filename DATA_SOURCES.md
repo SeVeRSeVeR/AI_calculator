@@ -200,7 +200,7 @@
 
 Источники: документация llama.cpp (`quantize`, GGUF k-quants), карточки моделей GGUF на Hugging Face (например, `bartowski`, `TheBloke`), документация vLLM/AWQ/GPTQ, спецификация FP8 E4M3, спецификация NVFP4/MXFP4 (NVIDIA Blackwell + OCP MX форматы). Значения `bytes_per_param` — эффективные, проверены на типичных размерах файлов, а не только по формуле `bits / 8`.
 
-## Движки (5 записей)
+## Движки (6 записей)
 
 | id | Движок | GPU-only | Offload | TP | DSpark | Требуется архитектура | util_target | Overhead, ГБ | Семейство квантования |
 | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
@@ -209,8 +209,9 @@
 | tgi | TGI | да | нет | да | нет | — | 0.9 | 1.5 | gpu |
 | sglang | SGLang | да | нет | да | да | — | 0.9 | 1.5 | gpu |
 | basalt | Basalt | нет | да | да | да | blackwell | 0.9 | 1.5 | nvfp4 |
+| strata | Strata | нет | да | да | нет | — | 0.95 | 1.5 | gguf |
 
-Источники: документация vLLM (`gpu_memory_utilization`, PagedAttention), llama.cpp (`n_gpu_layers`, layer-split), Hugging Face TGI, SGLang (RadixAttention), Basalt (jesdga95/basalt: docs/configuration, docs/running). `overhead_gb = 1.5` — консервативная оценка, а не параметр движка по умолчанию.
+Источники: документация vLLM (`gpu_memory_utilization`, PagedAttention), llama.cpp (`n_gpu_layers`, layer-split), Hugging Face TGI, SGLang (RadixAttention), Basalt (jesdga95/basalt: docs/configuration, docs/running), Strata (Niko1221/Strata: README, AGENTS.md, docs/TERMINAL_LAUNCH.md). `overhead_gb = 1.5` — консервативная оценка, а не параметр движка по умолчанию.
 
 ### Basalt
 
@@ -222,9 +223,21 @@ Basalt — локальный движок для NVIDIA Blackwell (NVFP4/MXFP4-
 - `max-context` по умолчанию 8192 — задавать явно.
 - Репозиторий: <https://github.com/jesdga95/basalt>.
 
+### Strata
+
+Strata — MoE-специализированный движок (GGUF-паки) с открытым API и кросс-вендорной поддержкой. Ключевые особенности из документации:
+
+- Трёхуровневый offload **VRAM → RAM → NVMe** (lookup-таблица экспертов). В калькуляторе моделируются два уровня (VRAM → RAM); NVMe-уровень не учитывается — оценка консервативна.
+- Железо: NVIDIA RTX 20–50 (CUDA), AMD RX 7000/9000 и AI PRO (HIP), Intel Arc (Linux, SYCL), Apple Silicon (Metal), Strix Halo, DGX Spark.
+- Запуск: десктоп-приложение или терминал `strata launch` (`--model-path`, `--parallel`, `--gpu 0,1,…`, `--context 32k|64k|128k`, `--yes --no-tui`); сервер — OpenAI/Anthropic-совместимый API.
+- MTP-спекулятивное декодирование встроено в паки (отдельная draft-модель не нужна) — поэтому `supports_dspark: false`.
+- Оптимизирован под семейства Qwen3.8-Flash-Next, Qwen3.6-35B-A3B, Hy4-Flash, Inkling 2 Mini; для dense-моделей работает, но не оптимизирован. Скорость в калькуляторе считается общей формулой каталога; MoE-бонус движка не моделируется.
+- Basalt — community-форк Strata, заточенный под RTX 50 (Blackwell).
+- Репозиторий: <https://github.com/Niko1221/Strata>.
+
 ### DSpark
 
-DSpark — спекулятивное декодирование DeepSeek с отдельной draft-моделью (EAGLE-style). В каталоге движков флаг `supports_dspark`: vLLM — да (PR #46995), llama.cpp — да (нативная поддержка с CUDA), TGI — нет, SGLang — да, Basalt — да (драфтеры встроены в пак).
+DSpark — спекулятивное декодирование DeepSeek с отдельной draft-моделью (EAGLE-style). В каталоге движков флаг `supports_dspark`: vLLM — да (PR #46995), llama.cpp — да (нативная поддержка с CUDA), TGI — нет, SGLang — да, Basalt — да (драфтеры встроены в пак), Strata — нет (собственное MTP-декодирование в паках).
 
 - Репозиторий: <https://github.com/deepseek-ai/DSpark>
 - Коэффициенты ускорения взяты из открытых обзоров и бенчмарков: KDnuggets (<https://www.kdnuggets.com/>) и блог Liquid AI (<https://www.liquid.ai/blog>).

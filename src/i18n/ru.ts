@@ -359,6 +359,8 @@ export const ru = {
       tgi: 'TGI находится в режиме maintenance; для новых деплоев рекомендованы vLLM, SGLang или llama.cpp. Контекст ограничивается config.json модели.',
       sglang: 'SGLang оптимизирован под агентные нагрузки и большой batch; --tp включает tensor parallel.',
       basalt: 'Basalt работает только на GPU Blackwell с NVFP4/MXFP4-паками; API-ключ передаётся только аргументами командной строки.',
+      strata:
+        'Strata — MoE-специализированный движок с трёхуровневым offload VRAM → RAM → NVMe (в калькуляторе моделируется RAM-уровень); кросс-вендорный: NVIDIA, AMD, Intel Arc, Apple Silicon.',
     },
     comments: {
       vllmHeader: 'vLLM — OpenAI-совместимый API-сервер, порт 8000',
@@ -376,6 +378,10 @@ export const ru = {
       basaltGpuMode: 'peer | split — размещение на нескольких картах (до 4–8)',
       basaltApiKey: 'API-ключ передаётся только аргументами командной строки, не через конфиг.',
       basaltDspark: 'DSpark/DFlash-драфтеры встроены в пакет Basalt — отдельные флаги не нужны.',
+      strataHeader: 'Strata — терминальный запуск: скачает движок под вашу карту и модель, поднимет OpenAI/Anthropic-совместимый сервер',
+      strataMultiGpu: '--gpu 0,1,… — размещение на нескольких картах (эксперты MoE).',
+      strataNoDspark: 'DSpark не поддерживается Strata — у движка собственное MTP-спекулятивное декодирование, встроенное в паки.',
+      strataPath: 'Подставьте фактический путь к GGUF-файлу; контекст задаётся пресетами --context 32k|64k|128k.',
     },
   },
   compare: {

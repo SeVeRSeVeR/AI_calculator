@@ -35,7 +35,14 @@ describe('каталог', () => {
 
   it('DSpark: движки размечены, draft-модели ссылаются на существующие цели', () => {
     const flags = Object.fromEntries(catalog.engines.map((item) => [item.id, item.supports_dspark]));
-    expect(flags).toEqual({ vllm: true, llama_cpp: true, tgi: false, sglang: true, basalt: true });
+    expect(flags).toEqual({
+      vllm: true,
+      llama_cpp: true,
+      tgi: false,
+      sglang: true,
+      basalt: true,
+      strata: false,
+    });
 
     const drafts = catalog.models.filter((item) => item.is_draft);
     expect(drafts.length).toBeGreaterThanOrEqual(4);
@@ -69,6 +76,21 @@ describe('каталог', () => {
     expect(engineForQuant(catalog, 'awq_4bit').id).toBe('vllm');
     expect(defaultQuantForEngine(catalog, 'llama_cpp').id).toBe('q4_k_m');
     expect(defaultQuantForEngine(catalog, 'vllm').id).toBe('awq_4bit');
+  });
+
+  it('Strata: MoE-движок семейства gguf с offload в RAM, без requires_arch и DSpark', () => {
+    const strata = catalog.engines.find((item) => item.id === 'strata');
+    expect(strata).toBeTruthy();
+    expect(strata!.gpu_only).toBe(false);
+    expect(strata!.offload_supported).toBe(true);
+    expect(strata!.supports_tp).toBe(true);
+    expect(strata!.quant_family).toBe('gguf');
+    expect(strata!.requires_arch).toBeUndefined();
+    expect(strata!.supports_dspark).toBe(false);
+    expect(strata!.notes_en).toBeTruthy();
+    // Дефолтный квант gguf-движка — q4_k_m; основной gguf-движок остаётся llama.cpp.
+    expect(defaultQuantForEngine(catalog, 'strata').id).toBe('q4_k_m');
+    expect(engineForQuant(catalog, 'q4_k_m').id).toBe('llama_cpp');
   });
 
   it('каталог без дублей id и со свежей версией', () => {

@@ -72,6 +72,20 @@
       "supports_dspark": true,
       "notes": "Локальный движок для Blackwell (NVFP4/MXFP4-паки). Гибридное размещение: эксперты MoE, не помещающиеся в VRAM, размещаются в системной RAM; gpu-mode peer/split до 4–8 карт. DSpark/DFlash-драфтеры встроены в пак. Работает только на GPU архитектуры Blackwell.",
       "notes_en": "Local engine for Blackwell (NVFP4/MXFP4 packs). Hybrid placement: MoE experts that do not fit in VRAM are placed in system RAM; gpu-mode peer/split for up to 4–8 cards. DSpark/DFlash drafters are built into the package. Runs only on Blackwell-architecture GPUs."
+    },
+    {
+      "id": "strata",
+      "name": "Strata",
+      "gpu_only": false,
+      "offload_supported": true,
+      "default_util_target": 0.95,
+      "overhead_gb": 1.5,
+      "supports_tp": true,
+      "kv_bytes_per_elem": 2,
+      "quant_family": "gguf",
+      "supports_dspark": false,
+      "notes": "MoE-специализированный движок (GGUF-паки): трёхуровневый offload VRAM → RAM → NVMe; в калькуляторе моделируются VRAM и RAM, NVMe-уровень не учитывается. Кросс-вендорный: NVIDIA RTX 20–50, AMD (HIP), Intel Arc (Linux), Apple Silicon. MTP-спекулятивное декодирование встроено; OpenAI/Anthropic-совместимый API. Basalt — community-форк Strata, заточенный под RTX 50.",
+      "notes_en": "MoE-specialized engine (GGUF packs): three-tier offload VRAM → RAM → NVMe; the calculator models the VRAM and RAM tiers, the NVMe tier is not accounted for. Cross-vendor: NVIDIA RTX 20–50, AMD (HIP), Intel Arc (Linux), Apple Silicon. Built-in MTP speculative decoding; OpenAI/Anthropic-compatible API. Basalt is a community fork of Strata tuned for RTX 50."
     }
   ]
 }

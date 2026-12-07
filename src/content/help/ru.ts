@@ -195,7 +195,7 @@ export const helpRu: HelpContent = {
       id: 'deploy',
       title: 'Как развернуть',
       intro:
-        'Все пять движков из каталога отдают OpenAI-совместимый API: любой клиент, умеющий работать с OpenAI, подключается без изменений. Ниже — типовые команды запуска и соответствие флагов полям калькулятора.',
+        'Все шесть движков из каталога отдают OpenAI-совместимый API: любой клиент, умеющий работать с OpenAI, подключается без изменений. Ниже — типовые команды запуска и соответствие флагов полям калькулятора.',
       entries: [
         {
           id: 'vllm',
@@ -331,6 +331,35 @@ export const helpRu: HelpContent = {
             {
               type: 'note',
               text: 'В калькуляторе Basalt требует GPU архитектуры Blackwell (поле arch): при выборе другой архитектуры Mode A покажет предупреждение о несовместимости. Util target 0.9, offload MoE-экспертов в RAM разрешён.',
+            },
+          ],
+        },
+        {
+          id: 'strata',
+          title: 'Strata',
+          blocks: [
+            {
+              type: 'p',
+              text: 'Strata — MoE-специализированный движок с GGUF-паками: трёхуровневый offload VRAM → RAM → NVMe и кросс-вендорная поддержка (NVIDIA RTX 20–50, AMD через HIP, Intel Arc на Linux, Apple Silicon). Сервер говорит на OpenAI и Anthropic API; MTP-спекулятивное декодирование встроено в паки. Basalt — community-форк Strata, заточенный под RTX 50.',
+            },
+            {
+              type: 'code',
+              lang: 'bash',
+              code: '# Интерактивный запуск: сам скачает движок и модель\nstrata launch\n\n# Неофициально: свой GGUF, параллелизм, без TUI\nstrata launch --model-path model-Q4_K_M.gguf --parallel 4 --yes --no-tui\n\n# Несколько карт (размещение MoE-экспертов)\nstrata launch --model-path model.gguf --gpu 0,1',
+            },
+            {
+              type: 'table',
+              head: ['Флаг Strata', 'Поле калькулятора'],
+              rows: [
+                ['--model-path FILE', 'GGUF-файл модели (квантизация)'],
+                ['--parallel N', 'Пользователи'],
+                ['--gpu 0,1,…', 'Число GPU (эксперты MoE)'],
+                ['--context 32k|64k|128k', 'Контекст (пресеты)'],
+              ],
+            },
+            {
+              type: 'note',
+              text: 'Из трёх уровней offload в калькуляторе моделируются два (VRAM → RAM); NVMe-уровень не учитывается — оценка консервативна. Скорость считается общей формулой каталога: MoE-бонус и MTP Strata не моделируются. DSpark не поддерживается (supports_dspark: false). Util target 0.95, offload в RAM разрешён.',
             },
           ],
         },

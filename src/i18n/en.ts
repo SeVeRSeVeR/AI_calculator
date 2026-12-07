@@ -361,6 +361,8 @@ export const en: Dict = {
       tgi: 'TGI is in maintenance mode; vLLM, SGLang, or llama.cpp is recommended for new deployments. The context is limited by the model config.json.',
       sglang: 'SGLang is optimized for agentic workloads and large batches; --tp enables tensor parallel.',
       basalt: 'Basalt runs only on Blackwell GPUs with NVFP4/MXFP4 packs; the API key is passed only via command-line arguments.',
+      strata:
+        'Strata is a MoE-specialized engine with three-tier offload VRAM → RAM → NVMe (the calculator models the RAM tier); cross-vendor: NVIDIA, AMD, Intel Arc, Apple Silicon.',
     },
     comments: {
       vllmHeader: 'vLLM — OpenAI-compatible API server, port 8000',
@@ -378,6 +380,10 @@ export const en: Dict = {
       basaltGpuMode: 'peer | split — placement across multiple cards (up to 4–8)',
       basaltApiKey: 'The API key is passed only via command-line arguments, not via config.',
       basaltDspark: 'DSpark/DFlash drafters are built into the Basalt package — no separate flags are needed.',
+      strataHeader: 'Strata — terminal launch: downloads the engine for your GPU and the model, starts an OpenAI/Anthropic-compatible server',
+      strataMultiGpu: '--gpu 0,1,… — placement across multiple cards (MoE experts).',
+      strataNoDspark: 'DSpark is not supported by Strata — the engine has its own MTP speculative decoding built into the packs.',
+      strataPath: 'Substitute the actual path to the GGUF file; the context is set via --context presets 32k|64k|128k.',
     },
   },
   compare: {

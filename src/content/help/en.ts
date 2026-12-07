@@ -195,7 +195,7 @@ export const helpEn: HelpContent = {
       id: 'deploy',
       title: 'How to deploy',
       intro:
-        'All five catalog engines expose an OpenAI-compatible API: any client that talks to OpenAI connects unchanged. Below are typical launch commands and the mapping between flags and calculator fields.',
+        'All six catalog engines expose an OpenAI-compatible API: any client that talks to OpenAI connects unchanged. Below are typical launch commands and the mapping between flags and calculator fields.',
       entries: [
         {
           id: 'vllm',
@@ -331,6 +331,35 @@ export const helpEn: HelpContent = {
             {
               type: 'note',
               text: 'In the calculator Basalt requires Blackwell-architecture GPUs (the arch field): choosing a different architecture makes Mode A show an incompatibility warning. Util target 0.9, MoE expert offload to RAM is allowed.',
+            },
+          ],
+        },
+        {
+          id: 'strata',
+          title: 'Strata',
+          blocks: [
+            {
+              type: 'p',
+              text: 'Strata is a MoE-specialized engine with GGUF packs: three-tier offload VRAM → RAM → NVMe and cross-vendor support (NVIDIA RTX 20–50, AMD via HIP, Intel Arc on Linux, Apple Silicon). The server speaks the OpenAI and Anthropic APIs; MTP speculative decoding is built into the packs. Basalt is a community fork of Strata tuned for RTX 50.',
+            },
+            {
+              type: 'code',
+              lang: 'bash',
+              code: '# Interactive launch: downloads the engine and the model by itself\nstrata launch\n\n# Unattended: your own GGUF, parallelism, no TUI\nstrata launch --model-path model-Q4_K_M.gguf --parallel 4 --yes --no-tui\n\n# Multiple cards (MoE expert placement)\nstrata launch --model-path model.gguf --gpu 0,1',
+            },
+            {
+              type: 'table',
+              head: ['Strata flag', 'Calculator field'],
+              rows: [
+                ['--model-path FILE', 'Model GGUF file (quantization)'],
+                ['--parallel N', 'Users'],
+                ['--gpu 0,1,…', 'GPU count (MoE experts)'],
+                ['--context 32k|64k|128k', 'Context (presets)'],
+              ],
+            },
+            {
+              type: 'note',
+              text: 'Of the three offload tiers, the calculator models two (VRAM → RAM); the NVMe tier is not accounted for — the estimate is conservative. Speed uses the common catalog formula: Strata MoE bonus and MTP are not modeled. DSpark is not supported (supports_dspark: false). Util target 0.95, RAM offload is allowed.',
             },
           ],
         },

@@ -37,9 +37,16 @@ describe('генерация конфигов запуска', () => {
     expect(hfModelId(model('dspark-draft-qwen3-8b'))).toBe('dspark-draft-qwen3-8b');
   });
 
-  it('55. buildLaunchSnippets: все 5 движков, активный первым, lang у basalt — yaml', () => {
+  it('55. buildLaunchSnippets: все 6 движков, активный первым, lang у basalt — yaml', () => {
     const snippets = buildLaunchSnippets(req({ engineId: 'sglang' }), comments);
-    expect(snippets.map((item) => item.engineId)).toEqual(['sglang', 'vllm', 'llama_cpp', 'tgi', 'basalt']);
+    expect(snippets.map((item) => item.engineId)).toEqual([
+      'sglang',
+      'vllm',
+      'llama_cpp',
+      'tgi',
+      'basalt',
+      'strata',
+    ]);
     expect(snippets.filter((item) => item.active)).toHaveLength(1);
     expect(snippets.find((item) => item.engineId === 'basalt')!.lang).toBe('yaml');
     expect(snippets.find((item) => item.engineId === 'vllm')!.lang).toBe('bash');
@@ -137,5 +144,28 @@ describe('генерация конфигов запуска', () => {
     )!.code;
     expect(code).toContain('OpenAI-compatible API server');
     expect(code).not.toContain('OpenAI-совместимый');
+  });
+
+  it('75. Strata: strata launch с --model-path GGUF, --parallel, --gpu при нескольких картах', () => {
+    const plain = snippetOf('strata');
+    // Стиль bashCommand: бинарник + аргументы переносными строками (как у vllm serve).
+    expect(plain).toContain('strata');
+    expect(plain).toContain('launch');
+    expect(plain).toContain('--model-path llama-3.1-8b-Q4_K_M.gguf');
+    expect(plain).toContain('--parallel 4');
+    expect(plain).toContain('--yes');
+    expect(plain).toContain('--no-tui');
+    expect(plain).toContain(comments.strataHeader);
+    // Одна карта — флага --gpu нет.
+    expect(plain).not.toContain('--gpu');
+
+    // Две карты: --gpu 0,1 + комментарий; DSpark — предупреждение в комменте.
+    const multi = buildLaunchSnippets(
+      req({ engineId: 'strata', gpuCount: 2, useDSpark: true }),
+      comments,
+    ).find((item) => item.engineId === 'strata')!.code;
+    expect(multi).toContain('--gpu 0,1');
+    expect(multi).toContain(comments.strataMultiGpu);
+    expect(multi).toContain(comments.strataNoDspark);
   });
 });

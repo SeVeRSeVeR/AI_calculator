@@ -43,6 +43,10 @@ export interface LaunchComments {
   basaltGpuMode: string;
   basaltApiKey: string;
   basaltDspark: string;
+  strataHeader: string;
+  strataMultiGpu: string;
+  strataNoDspark: string;
+  strataPath: string;
 }
 
 export interface LaunchSnippet {
@@ -194,6 +198,22 @@ function basaltCode(req: LaunchRequest, engine: Engine, c: LaunchComments): stri
   return lines.join('\n');
 }
 
+function strataCode(req: LaunchRequest, engine: Engine, c: LaunchComments): string {
+  // Strata запускается через `strata launch`: сам скачивает движок под карту
+  // и модель. Для своего GGUF — --model-path; контекст задаётся пресетами
+  // --context 32k|64k|128k (произвольное число токенов не документируется),
+  // поэтому в сниппет не выводится.
+  const quant = quantForEngine(engine, req.quantizations, req.quant);
+  const args = ['launch', `--model-path ${req.model.id}-${ggufTag(quant)}.gguf`, `--parallel ${req.users}`];
+  if (req.gpuCount > 1) args.push(`--gpu ${Array.from({ length: req.gpuCount }, (_, index) => index).join(',')}`);
+  args.push('--yes', '--no-tui');
+  const lines = [`# ${c.strataHeader}`, bashCommand('strata', args)];
+  if (req.gpuCount > 1) lines.push(`# ${c.strataMultiGpu}`);
+  if (req.useDSpark) lines.push(`# ${c.strataNoDspark}`);
+  lines.push(`# ${c.strataPath}`);
+  return lines.join('\n');
+}
+
 /**
  * Сниппеты запуска для всех движков каталога.
  * Порядок: сначала движок из расчёта (active), затем остальные в порядке каталога.
@@ -205,6 +225,7 @@ export function buildLaunchSnippets(req: LaunchRequest, comments: LaunchComments
     tgi: (engine) => tgiCode(req, engine, comments),
     sglang: (engine) => sglangCode(req, engine, comments),
     basalt: (engine) => basaltCode(req, engine, comments),
+    strata: (engine) => strataCode(req, engine, comments),
   };
   const langs: Record<string, 'bash' | 'yaml'> = { basalt: 'yaml' };
   const snippets: LaunchSnippet[] = [];
