@@ -191,6 +191,16 @@ export function ModeA() {
   const gpuOptionLabel = (item: (typeof catalog.gpus)[number]) =>
     `${item.name} — ${num(item.vram_gb, 0, locale)} ${t.units.gb} · ${num(item.bandwidth_gbs, 0, locale)} ${t.units.gbS} · ${num(item.tdp_w, 0, locale)} ${t.units.w}`;
 
+  // Логическая сортировка по мощности: sort_rank из каталога, при его отсутствии — по пропускной способности.
+  const gpusByClass = (className: (typeof catalog.gpus)[number]['class']) =>
+    catalog.gpus
+      .filter((item) => item.class === className)
+      .sort(
+        (a, b) =>
+          (a.sort_rank ?? Number.MAX_SAFE_INTEGER) - (b.sort_rank ?? Number.MAX_SAFE_INTEGER) ||
+          b.bandwidth_gbs - a.bandwidth_gbs,
+      );
+
   return (
     <div className="layout">
       <section className="panel form-panel" aria-labelledby="mode-a-form-title">
@@ -214,17 +224,17 @@ export function ModeA() {
             >
               <option value="">{t.placeholders.gpu}</option>
               <optgroup label={t.optgroups.consumer}>
-                {catalog.gpus.filter((item) => item.class === 'consumer').map((item) => (
+                {gpusByClass('consumer').map((item) => (
                   <option key={item.id} value={item.id}>{gpuOptionLabel(item)}</option>
                 ))}
               </optgroup>
               <optgroup label={t.optgroups.workstation}>
-                {catalog.gpus.filter((item) => item.class === 'prosumer').map((item) => (
+                {gpusByClass('prosumer').map((item) => (
                   <option key={item.id} value={item.id}>{gpuOptionLabel(item)}</option>
                 ))}
               </optgroup>
               <optgroup label={t.optgroups.datacenter}>
-                {catalog.gpus.filter((item) => item.class === 'datacenter').map((item) => (
+                {gpusByClass('datacenter').map((item) => (
                   <option key={item.id} value={item.id}>{gpuOptionLabel(item)}</option>
                 ))}
               </optgroup>

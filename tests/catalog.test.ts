@@ -110,4 +110,21 @@ describe('каталог', () => {
     expect(catalog.models.some((item) => item.family === 'GigaChat 3')).toBe(true);
     expect(catalog.models.some((item) => item.family === 'GigaChat 4')).toBe(true);
   });
+
+  it('GPU отсортированы по мощности (sort_rank) и имеют единый формат имён', () => {
+    for (const className of ['consumer', 'prosumer', 'datacenter'] as const) {
+      const gpus = catalog.gpus.filter((item) => item.class === className);
+      const ranks = gpus.map((item) => item.sort_rank);
+      // sort_rank обязателен у каждой карты и образует перестановку 1..N внутри класса.
+      expect(ranks.every((rank) => typeof rank === 'number' && rank >= 1), `class ${className}`).toBe(true);
+      expect(new Set(ranks).size).toBe(gpus.length);
+      expect([...ranks].sort((a, b) => (a as number) - (b as number))).toEqual(
+        Array.from({ length: gpus.length }, (_, i) => i + 1),
+      );
+    }
+    // Единый вид имён NVIDIA consumer-карт: с префиксом GeForce.
+    for (const gpu of catalog.gpus.filter((item) => item.class === 'consumer' && item.vendor === 'NVIDIA')) {
+      expect(gpu.name.startsWith('GeForce'), gpu.name).toBe(true);
+    }
+  });
 });

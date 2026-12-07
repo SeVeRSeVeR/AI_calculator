@@ -68,7 +68,7 @@ npm run smoke
 | `npm run preview` | Предпросмотр собранного `dist/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
-| `npm test` | 38 unit-тестов (Vitest) |
+| `npm test` | 39 unit-тестов (Vitest) |
 | `npm run test:watch` | Тесты в watch-режиме |
 | `npm run validate:data` | Валидация `data/*.json` по `schemas/*.json` через AJV |
 | `npm run smoke` | HTTP smoke-проверка `dist/` |
@@ -148,7 +148,7 @@ npm run smoke
 
 ## Тесты
 
-38 тестов в семи файлах покрывают:
+39 тестов в семи файлах покрывают:
 
 **Каталог (`tests/catalog.test.ts`):**
 1. MoE: `params_total_b > params_active_b` для всех MoE-моделей.
@@ -158,6 +158,7 @@ npm run smoke
 5. Basalt: гибридный движок с семейством `nvfp4` маппится корректно.
 6. Каталог без дублей id и со свежей версией.
 7. У всех GPU указана архитектура; Blackwell-карты размечены верно.
+8. GPU отсортированы по мощности (уникальный sort_rank внутри класса); имена NVIDIA consumer-карт единого формата «GeForce …».
 
 **Расчёты (`tests/calc.test.ts`):**
 8. Базовый fit 8B/70B на RTX 3060.
@@ -248,7 +249,7 @@ MIT. См. [LICENSE](LICENSE).
 
 - [x] Только статические файлы, без бэкенда, секретов и CDN.
 - [x] Режимы A и B.
-- [x] Формулы §4 в чистых функциях, 38 тестов проходят.
+- [x] Формулы §4 в чистых функциях, 39 тестов проходят.
 - [x] Per-GPU fit; MoE total/active; `head_dim` из каталога; `util_target` из движка; фильтр GPU по архитектуре движка.
 - [x] Каталог: 30 GPU, 55 моделей, 13 квантизаций, 5 движков, 12 CPU; JSON-схемы и AJV в CI.
 - [x] Распределение VRAM, сортировка, пустые состояния, рекомендации платформы, предупреждения мульти-GPU.

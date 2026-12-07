@@ -22,6 +22,7 @@
           "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
           "vendor": { "type": "string" },
           "name": { "type": "string" },
+          "sort_rank": { "type": "integer", "minimum": 1, "description": "Порядок мощности внутри класса GPU (1 — самая быстрая)." },
           "vram_gb": { "type": "number", "exclusiveMinimum": 0 },
           "bandwidth_gbs": { "type": "number", "exclusiveMinimum": 0 },
           "tdp_w": { "type": "number", "exclusiveMinimum": 0 },

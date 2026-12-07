@@ -18,6 +18,8 @@ export interface Gpu {
   id: string;
   vendor: string;
   name: string;
+  /** Порядок мощности внутри класса (1 — самая быстрая); задаёт сортировку в списках. */
+  sort_rank?: number;
   vram_gb: number;
   bandwidth_gbs: number;
   tdp_w: number;

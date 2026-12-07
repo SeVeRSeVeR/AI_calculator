@@ -17,7 +17,7 @@
 
 | id | Модель | VRAM, ГБ | Bandwidth, ГБ/с | TDP, Вт | Интерконнект | Архитектура | Класс | Цена, USD | Примечание |
 | --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: | --- |
-| rtx_3070_ti | RTX 3070 Ti | 8 | 608 | 220 | PCIe | ampere | consumer | 700 | Ampere: FP8 нет (только INT8/Tensor Float-32); GDDR6, 256-bit. |
+| rtx_3070_ti | GeForce RTX 3070 Ti | 8 | 608 | 220 | PCIe | ampere | consumer | 700 | Ampere: FP8 нет (только INT8/Tensor Float-32); GDDR6, 256-bit. |
 | rtx5090 | GeForce RTX 5090 | 32 | 1792 | 575 | PCIe | blackwell | consumer | 1999 | GDDR7, PCIe 5.0 x16, без NVLink. |
 | rtx5080 | GeForce RTX 5080 | 16 | 960 | 360 | PCIe | blackwell | consumer | 999 | GDDR7, 256-bit. |
 | rtx5070ti | GeForce RTX 5070 Ti | 16 | 896 | 300 | PCIe | blackwell | consumer | 749 | GDDR7, 256-bit. |
@@ -41,8 +41,8 @@
 | rtx_pro_5000_bw_72 | RTX PRO 5000 Blackwell 72GB | 72 | 1344 | 300 | PCIe | blackwell | prosumer | — | GDDR7, PCIe 5.0 x16, без NVLink; розничная цена не объявлена. |
 | rtx_pro_6000_bw_ws | RTX PRO 6000 Blackwell Workstation | 96 | 1792 | 600 | PCIe | blackwell | prosumer | 8565 | GDDR7, PCIe 5.0 x16, без NVLink; workstation-версия. |
 | rtx_pro_6000_bw_maxq | RTX PRO 6000 Blackwell Max-Q | 96 | 1792 | 300 | PCIe | blackwell | prosumer | 8565 | GDDR7, PCIe 5.0 x16, без NVLink; Max-Q при 300 Вт. |
-| rtx_5060_ti_16 | RTX 5060 Ti 16GB | 16 | 448 | 180 | PCIe | blackwell | consumer | 429 | GDDR7, PCIe 5.0 x16 (x8 электрически), без NVLink. |
-| amd_r9700_pro | AMD Radeon AI PRO R9700 | 32 | 640 | 300 | PCIe | rdna4 | prosumer | 1299 | GDDR6, PCIe 5.0 x16, RDNA 4; ROCm. |
+| rtx_5060_ti_16 | GeForce RTX 5060 Ti 16GB | 16 | 448 | 180 | PCIe | blackwell | consumer | 429 | GDDR7, PCIe 5.0 x16 (x8 электрически), без NVLink. |
+| amd_r9700_pro | Radeon AI PRO R9700 | 32 | 640 | 300 | PCIe | rdna4 | prosumer | 1299 | GDDR6, PCIe 5.0 x16, RDNA 4; ROCm. |
 | intel_arc_pro_b70 | Intel Arc Pro B70 | 32 | 512 | 250 | PCIe | battlemage | prosumer | — | GDDR6, PCIe 5.0 x16, Xe2; oneAPI/XPU, FP8 без аппаратного ускорения. |
 | b300_sxm | B300 SXM | 288 | 8000 | 1400 | NVLink | blackwell | datacenter | 45000 | Blackwell Ultra: HBM3e 288 ГБ, NVLink 5, поддержка NVFP4/MXFP4; цена — оценка. Рекомендуется жидкостное охлаждение. |
 | mi350x | Instinct MI350X | 288 | 8000 | 1000 | Infinity Fabric | cdna4 | datacenter | 25000 | CDNA4: HBM3e 288 ГБ, аппаратная поддержка FP4/FP6/FP8; ROCm. Цена — оценка. |
