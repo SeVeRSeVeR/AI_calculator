@@ -176,13 +176,13 @@ export const helpEn: HelpContent = {
           blocks: [
             {
               type: 'p',
-              text: 'Offload means placing part of the model weights in system RAM when they do not fit in VRAM. The calculator allows offload only for engines with offload_supported (llama.cpp and Basalt) and no more than 50% of weights.',
+              text: 'Offload means placing part of the model weights in system RAM when they do not fit in VRAM. The calculator allows offload only for engines with offload_supported (llama.cpp, Basalt, Strata): up to 50% of weights, and for MoE models up to 90% of expert weights (the dense part always stays on the GPU).',
             },
             {
               type: 'list',
               items: [
                 'llama.cpp offloads whole layers (-ngl N): speed drops proportionally to the offloaded weight share.',
-                'Basalt places only MoE expert tensors in RAM — cheaper speed-wise than layer offload.',
+                'Basalt, Strata and llama.cpp (--n-cpu-moe) place only MoE expert tensors in RAM while keeping the dense part on the GPU — cheaper speed-wise than layer offload.',
                 'For configurations with a target speed the calculator builds in extra offload headroom.',
                 'Required RAM is shown in results: at least 1.3× of the offloaded weight volume plus 6 GB.',
               ],
@@ -493,7 +493,7 @@ export const helpEn: HelpContent = {
           id: 'offload',
           title: 'Offload',
           blocks: [
-            { type: 'p', text: 'Placing part of the model in system RAM instead of VRAM. Allowed only for engines with offload_supported (llama.cpp, Basalt), up to 50% of weights. Reduces speed proportionally to the offloaded share.' },
+            { type: 'p', text: 'Placing part of the model in system RAM instead of VRAM. Allowed only for engines with offload_supported (llama.cpp, Basalt, Strata): up to 50% of weights, and for MoE up to 90% of expert weights. Reduces speed proportionally to the offloaded share.' },
           ],
         },
         {
@@ -541,7 +541,7 @@ export const helpEn: HelpContent = {
                 'Reduce the context: the KV cache grows linearly with it.',
                 'Pick a lighter quantization (Q4_K_M instead of Q8_0, FP8 instead of FP16).',
                 'Add GPUs: in mode B the calculator shows the minimal fitting configuration.',
-                'For llama.cpp/Basalt — offload to RAM (up to 50% of weights) at the cost of speed.',
+                'For llama.cpp/Basalt/Strata — offload to RAM (up to 50% of weights; for MoE up to 90% of expert weights) at the cost of speed.',
                 'Pick a MoE model with the same active parameters: it is faster at lower compute.',
               ],
             },

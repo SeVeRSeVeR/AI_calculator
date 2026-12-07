@@ -254,6 +254,7 @@ export const en: Dict = {
     OFFLOAD_UNSUPPORTED: 'engine without offload',
     KV_DOES_NOT_FIT: 'KV cache does not fit',
     RAM_INSUFFICIENT: 'not enough system RAM for the offloaded weights',
+    DENSE_OVERFLOW: 'dense weights do not fit in VRAM',
   },
   reasons: {
     KV_POOL_EXHAUSTED: 'Weights and service buffers leave no room for the KV cache.',
@@ -266,6 +267,8 @@ export const en: Dict = {
       'The DSpark draft model does not fit even with RAM offload. Disable DSpark or reduce the context.',
     RAM_INSUFFICIENT:
       'The weights offloaded to RAM need more memory than the "System RAM" field allows. Reduce the context, pick a smaller model, or specify more RAM.',
+    DENSE_OVERFLOW:
+      'Even with all routed experts offloaded to RAM, the dense part of the weights (attention, embeddings, norms) does not fit in VRAM. Pick a smaller model or a card with more VRAM.',
   },
   results: {
     eyebrow: 'Result',
@@ -291,7 +294,7 @@ export const en: Dict = {
     summaryLine: (count: number, gpuName: string, quantName: string, ctx: string) =>
       `${count} × ${gpuName} · ${quantName} · ${ctx} tokens`,
     impossibleNote:
-      'The KV cache cannot be offloaded to RAM without losing the point of the configuration, and weights under offload are limited to 40–50%.',
+      'The KV cache cannot be offloaded to RAM without losing the point of the configuration, and weight offload is capped at 50% for dense models and 90% of expert weights for MoE.',
     pcieNoNvlink: 'PCIe without NVLink',
     readyToCalculate: 'ready to calculate',
     whatToChange: 'What can be changed',

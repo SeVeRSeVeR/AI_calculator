@@ -92,6 +92,16 @@ for (const model of data.models.models) {
     console.error(`✗ ${model.id}: vision_encoder_gb при modality=${model.modality ?? 'text'}`);
     process.exit(1);
   }
+  // Гибридное attention: KV-слоёв не больше общего числа слоёв.
+  if (model.kv_layers !== undefined && model.kv_layers > model.n_layers) {
+    console.error(`✗ ${model.id}: kv_layers=${model.kv_layers} > n_layers=${model.n_layers}`);
+    process.exit(1);
+  }
+  // Доля experts имеет смысл только у MoE-моделей.
+  if (!model.moe && model.expert_params_frac !== undefined) {
+    console.error(`✗ ${model.id}: expert_params_frac у не-MoE модели`);
+    process.exit(1);
+  }
 }
 if (!data.models.models.some((model) => model.moe)) {
   console.error('✗ В каталоге нет MoE-моделей');

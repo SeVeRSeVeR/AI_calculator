@@ -26,6 +26,7 @@
           "params_total_b": { "type": "number", "exclusiveMinimum": 0 },
           "params_active_b": { "type": "number", "exclusiveMinimum": 0 },
           "n_layers": { "type": "integer", "minimum": 1 },
+          "kv_layers": { "type": "integer", "minimum": 1 },
           "n_kv_heads": { "type": "integer", "minimum": 1 },
           "head_dim": { "type": "integer", "minimum": 16, "maximum": 1024 },
           "max_context": { "type": "integer", "minimum": 512, "maximum": 20000000 },
@@ -42,7 +43,8 @@
             "uniqueItems": true
           },
           "modality": { "enum": ["text", "multimodal", "embeddings"] },
-          "vision_encoder_gb": { "type": "number", "exclusiveMinimum": 0 }
+          "vision_encoder_gb": { "type": "number", "exclusiveMinimum": 0 },
+          "expert_params_frac": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
         }
       }
     }

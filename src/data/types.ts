@@ -47,7 +47,11 @@ export interface Model {
   moe: boolean;
   params_total_b: number;
   params_active_b: number;
+  /** Доля параметров в routed-экспертах (0–1); только для moe=true. По умолчанию MOE_DEFAULT_EXPERT_FRAC. */
+  expert_params_frac?: number;
   n_layers: number;
+  /** Слоёв, реально несущих KV-кеш (гибридное attention); по умолчанию n_layers. */
+  kv_layers?: number;
   n_kv_heads: number;
   head_dim: number;
   max_context: number;
@@ -127,6 +131,7 @@ export type FitReason =
   | 'OFFLOAD_UNSUPPORTED'
   | 'KV_DOES_NOT_FIT'
   | 'RAM_INSUFFICIENT'
+  | 'DENSE_OVERFLOW'
   | 'DSPARK_DRAFT_DOES_NOT_FIT';
 
 export interface SpeedEstimate {

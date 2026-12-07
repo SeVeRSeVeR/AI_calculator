@@ -252,6 +252,7 @@ export const ru = {
     OFFLOAD_UNSUPPORTED: 'движок без offload',
     KV_DOES_NOT_FIT: 'KV-кеш не помещается',
     RAM_INSUFFICIENT: 'не хватает системной RAM под выгруженные веса',
+    DENSE_OVERFLOW: 'dense-часть весов не помещается в VRAM',
   },
   reasons: {
     KV_POOL_EXHAUSTED: 'Веса и служебные буферы не оставляют места под KV-кеш.',
@@ -264,6 +265,8 @@ export const ru = {
       'DSpark draft-модель не помещается даже с offload в RAM. Отключите DSpark или уменьшите контекст.',
     RAM_INSUFFICIENT:
       'Выгруженные в RAM веса требуют больше памяти, чем указано в поле «Системная RAM». Уменьшите контекст, возьмите модель поменьше или укажите больше RAM.',
+    DENSE_OVERFLOW:
+      'Даже если выгрузить все routed-эксперты в RAM, dense-часть весов (attention, эмбеддинги, нормы) не помещается в VRAM. Возьмите модель поменьше или карту с большей VRAM.',
   },
   results: {
     eyebrow: 'Результат',
@@ -289,7 +292,7 @@ export const ru = {
     summaryLine: (count: number, gpuName: string, quantName: string, ctx: string) =>
       `${count} × ${gpuName} · ${quantName} · ${ctx} токенов`,
     impossibleNote:
-      'KV-кеш нельзя выгрузить в RAM без потери смысла конфигурации, а веса при offload ограничены 40–50%.',
+      'KV-кеш нельзя выгрузить в RAM без потери смысла конфигурации, а offload весов ограничен: 50% для dense и 90% expert-весов для MoE.',
     pcieNoNvlink: 'PCIe без NVLink',
     readyToCalculate: 'готово к расчёту',
     whatToChange: 'Что можно изменить',

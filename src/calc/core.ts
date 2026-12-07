@@ -14,6 +14,11 @@ export const NCCL_PCIE_GB = 0.5;
 export const NCCL_NVLINK_GB = 0.75;
 export const OFFLOAD_SPEED_ALPHA = 2.5;
 export const MAX_OFFLOAD_RATIO = 0.5;
+// MoE: experts выгружаются в RAM гранулярно (dense-часть остаётся на GPU),
+// поэтому предел выгрузки выше, чем для dense-моделей (§6 ASSUMPTIONS).
+export const MOE_EXPERT_OFFLOAD_MAX = 0.9;
+// Доля routed-экспертов в весах MoE по умолчанию, если модель не указала expert_params_frac.
+export const MOE_DEFAULT_EXPERT_FRAC = 0.9;
 
 // DSpark: спекулятивное декодирование с отдельной draft-моделью (EAGLE-style).
 // ASSUMPTION: консервативные коэффициенты 1.3× для llama.cpp и 1.5× для vLLM/SGLang;
@@ -134,9 +139,15 @@ export function dsparkWarning(
   return null;
 }
 
-/** §4.3. head_dim и n_kv_heads берутся из каталога (config.json), а не выводятся. */
+/**
+ * §4.3. head_dim и n_kv_heads берутся из каталога (config.json), а не выводятся.
+ * Гибридное attention: число KV-слоёв = model.kv_layers (слои с реальным KV),
+ * по умолчанию n_layers. У linear-attention слоёв состояние рекуррентное и
+ * с длиной контекста не растёт, поэтому в формулу они не входят.
+ */
 export function kvPerTokenGb(model: Model, quant: Quantization): number {
-  return (2 * model.n_layers * model.n_kv_heads * model.head_dim * quant.kv_bytes_per_elem) / 1e9;
+  const kvLayers = model.kv_layers ?? model.n_layers;
+  return (2 * kvLayers * model.n_kv_heads * model.head_dim * quant.kv_bytes_per_elem) / 1e9;
 }
 
 /** §4.4. */
@@ -271,12 +282,26 @@ export function computeFullMemory(input: MemoryInput): FullMemoryResult {
 
 export interface OffloadResult {
   supported: true;
+  /** MoE: гранулярный offload routed-экспертов; dense-часть остаётся на GPU (§6). */
+  moe: boolean;
   layerSizeGb: number;
+  /** Слоёв, выгруженных в RAM; для MoE — слой-эквивалент (для сниппета запуска). */
   offloadedLayers: number;
   weightsOnGpuGb: number;
   weightsOffloadedGb: number;
   draftWeightsGb: number;
+  /** Доля выгруженных весов от общего веса (display и скорость). */
   offloadRatio: number;
+  /** MoE: доля выгруженных routed-экспертов от expert-веса; 0 для dense. */
+  expertOffloadRatio: number;
+  /** Порог проверки лимита offload: для MoE — expert-доля, иначе общая. */
+  effectiveOffloadRatio: number;
+  /** MoE: dense-часть весов + draft помещаются в VRAM; false → DENSE_OVERFLOW. */
+  denseFits: boolean;
+  /** MoE: dense-часть весов (attention, эмбеддинги), ГБ; 0 для dense-моделей. */
+  denseWeightsGb: number;
+  /** MoE: веса routed-экспертов, ГБ; 0 для dense-моделей. */
+  expertWeightsGb: number;
   kvPerTokenGb: number;
   kvRequiredGb: number;
   kvPoolGb: number;
@@ -301,8 +326,9 @@ export function offloadRamMinGb(weightsOffloadedGb: number, kvOffloadedGb = 0): 
 }
 
 /**
- * §4.11 + offload. Offload разрешён только движкам с offload_supported (llama.cpp).
- * Выгружаем целыми слоями, чтобы не получать произвольную долю веса.
+ * §4.11 + offload. Offload разрешён только движкам с offload_supported
+ * (llama.cpp, Basalt, Strata). Dense-модели выгружаются целыми слоями;
+ * MoE (§6) — гранулярно по routed-экспертам: dense-часть остаётся на GPU.
  */
 export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const { gpus, model, quant, engine, users } = input;
@@ -316,7 +342,8 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const draftWeights = isDsparkActive(engine, input.useDSpark, input.draftModel) && input.draftModel
     ? dsparkDraftWeightsGb(input.draftModel, quant)
     : 0;
-  const weights = weightsGb(model, quant) + draftWeights;
+  const modelWeights = weightsGb(model, quant);
+  const weights = modelWeights + draftWeights;
   const perToken = kvEnabled ? kvPerTokenGb(model, quant) : 0;
   const kvRequired = perToken * contextTokens * users;
   const overhead = overheadGb(gpuCount, engine);
@@ -325,12 +352,41 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const weightCapacity = Math.max(0, vramTotal - nonWeight);
 
   const layerSize = model.n_layers > 0 ? weights / model.n_layers : weights;
-  const rawOffload = Math.max(0, weights - weightCapacity);
-  const offloadedLayers =
-    rawOffload <= 1e-9 || layerSize <= 0 ? 0 : Math.min(model.n_layers, Math.ceil(rawOffload / layerSize - 1e-9));
-  const weightsOffloaded = Math.min(weights, offloadedLayers * layerSize);
+
+  // MoE: experts-тензоры, не помещающиеся в VRAM, уходят в RAM (llama.cpp
+  // --n-cpu-moe/--cpu-moe, Basalt hybrid placement, Strata three-tier offload).
+  const moe = model.moe;
+  const expertFrac = moe ? model.expert_params_frac ?? MOE_DEFAULT_EXPERT_FRAC : 0;
+  const expertWeights = moe ? expertFrac * modelWeights : 0;
+  const denseWeights = moe ? modelWeights - expertWeights : weights;
+  // Гейт «dense-часть помещается» имеет смысл только для MoE: у dense-моделей
+  // offload и есть механизм размещения, поэтому для них denseFits всегда true.
+  const denseFits = moe ? denseWeights + draftWeights <= weightCapacity + 1e-9 : true;
+
+  let weightsOffloaded: number;
+  let offloadedLayers: number;
+  if (moe) {
+    const expertCapacity = Math.max(0, weightCapacity - denseWeights - draftWeights);
+    // Dense-часть не помещается — выгружаем все эксперты; вердикт всё равно
+    // NO_FIT (причина DENSE_OVERFLOW).
+    weightsOffloaded = denseFits
+      ? Math.min(expertWeights, Math.max(0, expertWeights - expertCapacity))
+      : expertWeights;
+    // Слой-эквивалент нужен только для сниппета запуска (-ngl у llama.cpp).
+    offloadedLayers =
+      weightsOffloaded <= 1e-9 || layerSize <= 0
+        ? 0
+        : Math.min(model.n_layers, Math.round(weightsOffloaded / layerSize));
+  } else {
+    const rawOffload = Math.max(0, weights - weightCapacity);
+    offloadedLayers =
+      rawOffload <= 1e-9 || layerSize <= 0 ? 0 : Math.min(model.n_layers, Math.ceil(rawOffload / layerSize - 1e-9));
+    weightsOffloaded = Math.min(weights, offloadedLayers * layerSize);
+  }
   const weightsOnGpu = Math.max(0, weights - weightsOffloaded);
   const offloadRatio = weights > 0 ? weightsOffloaded / weights : 0;
+  const expertOffloadRatio = moe && expertWeights > 0 ? weightsOffloaded / expertWeights : 0;
+  const effectiveOffloadRatio = moe ? expertOffloadRatio : offloadRatio;
 
   const kvPool = vramTotal - weightsOnGpu - overhead - workspace;
   const maxParallel = !kvEnabled
@@ -344,6 +400,8 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const perGpu = weightsOnGpu / gpuCount + kvRequired / gpuCount + CUDA_CONTEXT_GB + nccl;
   const fitPerGpu = perGpu <= minGpuVramGb(gpus) + 1e-9;
 
+  // ASSUMPTION: скорость при MoE-expert offload считается по общей доле выгруженных
+  // весов — консервативно, т.к. на токен реально читаются только top-k экспертов.
   const speedPenalty = clamp(1 / (1 + OFFLOAD_SPEED_ALPHA * offloadRatio), 0.08, 1);
   const ramMin = offloadRamMinGb(weightsOffloaded);
   // Гейт по системной RAM: только когда offload реально происходит и RAM указана.
@@ -353,8 +411,12 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
     input.availableRamGb > 0 &&
     ramMin > input.availableRamGb;
   const vramUsed = weightsOnGpu + kvRequired + overhead + workspace;
+  const capOk = moe
+    ? expertOffloadRatio <= MOE_EXPERT_OFFLOAD_MAX + 1e-9
+    : offloadRatio <= MAX_OFFLOAD_RATIO;
   const feasible =
-    offloadRatio <= MAX_OFFLOAD_RATIO &&
+    denseFits &&
+    capOk &&
     fitPerGpu &&
     maxParallel >= users &&
     (!kvEnabled || kvRequired > 0) &&
@@ -363,12 +425,18 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
 
   return {
     supported: true,
+    moe,
     layerSizeGb: layerSize,
     offloadedLayers,
     weightsOnGpuGb: weightsOnGpu,
     weightsOffloadedGb: weightsOffloaded,
     draftWeightsGb: draftWeights,
     offloadRatio,
+    expertOffloadRatio,
+    effectiveOffloadRatio,
+    denseFits,
+    denseWeightsGb: denseWeights,
+    expertWeightsGb: expertWeights,
     kvPerTokenGb: perToken,
     kvRequiredGb: kvRequired,
     kvPoolGb: kvPool,

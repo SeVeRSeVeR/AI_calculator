@@ -32,13 +32,15 @@ weights_gb = params_total_b × bytes_per_param × 1.05
 ## 3. KV-кеш
 
 ```
-kv_per_token_gb = 2 × n_layers × n_kv_heads × head_dim × kv_bytes_per_elem / 1e9
+kv_layers      = model.kv_layers ?? n_layers
+kv_per_token_gb = 2 × kv_layers × n_kv_heads × head_dim × kv_bytes_per_elem / 1e9
 kv_required_gb  = kv_per_token_gb × context_tokens × users
 ```
 
 - **2** — ключи и значения.
 - `n_layers`, `n_kv_heads`, `head_dim` берутся из каталога, то есть из `config.json` модели, и **не выводятся** из `hidden_size / n_heads`. Это важно для Gemma (head_dim 256), MLA-моделей DeepSeek/Kimi (head_dim 576) и GQA/MQA.
-- Для MLA-моделей (`deepseek-v3`, `deepseek-v4-flash`, `deepseek-v4-pro`, `kimi-k2.6`, семейства `GigaChat 3`/`GigaChat 4`) в каталоге указаны эффективные `n_kv_heads = 1` и `head_dim = 576` (kv_lora_rank 512 + rope 64), что даёт сжатый KV-кеш, близкий к публичным оценкам. Точная формула MLA включает latent-вектор и rope-часть; упрощение выбрано консервативно и одинаково для всех MLA-моделей. Для гибридных архитектур (GigaChat 3.5/4: MLA-слои + GatedDeltaNet/DSA-слои) формула каталога консервативно считает KV по всем слоям.
+- **Гибридное attention (`kv_layers`)**: у моделей с linear-attention слоями (Qwen4 `qwen4exp`: 30 слоёв linear attention + 10 full-attention) состояние linear-слоёв рекуррентное и с длиной контекста не растёт, поэтому в формулу входят только слои с реальным KV: `model.kv_layers` (для Qwen4 — 10). Для моделей без этого поля используется `n_layers`. У гибридных GigaChat 3.5/4 (MLA-слои + GatedDeltaNet/DSA-слои) послойный состав в `config.json` не документирован, поэтому там формула по-прежнему консервативно считает KV по всем слоям.
+- Для MLA-моделей (`deepseek-v3`, `deepseek-v4-flash`, `deepseek-v4-pro`, `kimi-k2.6`, семейства `GigaChat 3`/`GigaChat 4`) в каталоге указаны эффективные `n_kv_heads = 1` и `head_dim = 576` (kv_lora_rank 512 + rope 64), что даёт сжатый KV-кеш, близкий к публичным оценкам. Точная формула MLA включает latent-вектор и rope-часть; упрощение выбрано консервативно и одинаково для всех MLA-моделей.
 - `kv_bytes_per_elem` берётся из квантизации: FP16/BF16 и большинство GGUF — 2 байта, FP8/INT8 — 1 байт. Для 4-битных GPU-квантизаций KV обычно остаётся в FP16, поэтому указано 2 байта.
 - KV-кеш не выгружается в RAM в текущей версии. Параметр `kvOffloadedGb` в платформенной рекомендации зарезервирован, но равен 0.
 - Не учитываются prefix caching, paged attention, сжатие KV и разделение KV между пользователями. Это делает оценку консервативной для движков с prefix caching.
@@ -75,17 +77,26 @@ fit_per_gpu       = per_gpu_footprint ≤ min(vram_gb всех GPU)
 
 Offload разрешён только движкам с `offload_supported = true` (в каталоге — llama.cpp, basalt и strata).
 
-- llama.cpp выгружает целые слои (`--n-cpu-moe`, layer-split). Basalt реализует гибридное размещение: эксперты MoE, не помещающиеся в VRAM, уходят в системную RAM (`gpu-mode peer` до 4–5 карт, `split` до 8). В расчётах basalt-offload моделируется той же формулой целых слоёв, что и llama.cpp; фактический движок может выгружать experts более гранулярно, поэтому оценка консервативна.
-- Strata (MoE-специализированный, GGUF) имеет трёхуровневый offload **VRAM → RAM → NVMe**. В расчёте моделируются два верхних уровня той же формулой целых слоёв; NVMe-уровень не учитывается (см. также «Не моделируются» ниже), поэтому оценка консервативна.
+**Dense-модели** выгружаются целыми слоями (`layer_size = weights / n_layers`, число слоёв округляется вверх — отражает `n_gpu_layers`/layer-split и не даёт произвольную долю веса). llama.cpp выгружает целые слои; Basalt и Strata умеют и тоньше, поэтому оценка консервативна.
 
-- Веса выгружаются **целыми слоями**: `layer_size = weights / n_layers`, число слоёв округляется вверх. Это отражает `n_gpu_layers` в llama.cpp и не даёт произвольную долю веса.
-- `MAX_OFFLOAD_RATIO = 0.5` — жёсткий предел: больше половины весов в RAM считается неприемлемым.
-- Для MIN-конфигурации дополнительно требуется `offload_ratio ≤ 0.4`.
+**MoE-модели** (§6a) — гранулярный offload routed-экспертов:
+
+- llama.cpp (`--n-cpu-moe`/`--cpu-moe`), Basalt (гибридное размещение: эксперты MoE, не помещающиеся в VRAM, уходят в системную RAM; `gpu-mode peer` до 4–5 карт, `split` до 8) и Strata (трёхуровневый offload VRAM → RAM → NVMe) размещают experts отдельно от attention/dense-частей.
+- Веса MoE делятся на **dense-часть** (attention, эмбеддинги, нормы, shared-эксперты) и **routed-эксперты**: `expert_weights = expert_params_frac × model_weights`. Доля берётся из каталога (`model.expert_params_frac`); если поле не задано — `MOE_DEFAULT_EXPERT_FRAC = 0.9` (типичная доля для разреженных MoE с топ-k маршрутизацией). Для Qwen4 35B A3B указана geometрия из `config.json` (256 routed-экспертов): 0.91.
+- Dense-часть и DSpark draft-модель **всегда остаются на GPU**. Если они не помещаются в VRAM даже при нулевых experts на карте — причина `DENSE_OVERFLOW` (статус `NO_FIT`).
+- Остаток ёмкости VRAM занимают experts на GPU; недобор выгружается в RAM: `weights_offloaded = max(0, expert_weights − expert_capacity)`.
+- Лимит выгрузки для MoE — `MOE_EXPERT_OFFLOAD_MAX = 0.9` **от expert-весов** (а не от общего веса): sparse-чтение top-k экспертов из RAM заметно дешевле dense-offload тех же слоёв. Для dense-моделей действует прежний `MAX_OFFLOAD_RATIO = 0.5` от общего веса.
+- Слой-эквивалент выгруженных experts (`offloadedLayers = round(weights_offloaded / layer_size)`) используется только для сниппета запуска llama.cpp (`-ngl`); фактический llama.cpp-запуск MoE использует `--n-cpu-moe`/`--cpu-moe`.
+- Скорость при MoE-expert offload считается прежней формулой по **общей** доле выгруженных весов — консервативно, т.к. на токен реально читаются только top-k экспертов из RAM.
+
+Прочее:
+
+- Для MIN-конфигурации дополнительно требуется эффективная доля offload ≤ 0.4 (для MoE — доля expert-весов).
 - Скорость при offload: `penalty = 1 / (1 + 2.5 × offload_ratio)`, ограничено снизу 0.08. То есть 10% offload дают ~0.8×, 40% — ~0.5×. Коэффициент **2.5** — допущение: RAM и PCIe заметно медленнее VRAM, но не линейно в 10–20 раз.
 - RAM для offload: `max(weights_offloaded + 6, 1.3 × weights_offloaded)`. 6 ГБ — ОС, драйверы и page cache; 1.3 — запас на фрагментацию и буферы. Формула унифицирована (`offloadRamMinGb`) для ядра и платформенной рекомендации.
-- Пользователь может указать доступную системную RAM (поле «Системная RAM», `systemRamGb`, диапазоны 4–2048 ГБ; пусто — не учитывать). Если RAM указана и `ram_min > available_ram` при `offload_ratio > 0`, offload-размещение считается не成立ным: статус `NO_FIT`, причина `RAM_INSUFFICIENT`. Платформенная рекомендация при этом предупреждает, что требуемая RAM превышает указанную. До введения поля assumed-было, что RAM всегда достаточна.
-- Offload-feasible требует одновременно: `offload_ratio ≤ 0.5`, per-GPU fit, `maxParallel ≥ users`, `kv_required > 0`, `vram_used ≤ physical_vram`, `available_ram ≥ ram_min` (если RAM указана).
-- Не моделируется частичный offload KV-кеша, `--n-cpu-moe`, SSD-Offload и гибридный offload различных движков.
+- Пользователь может указать доступную системную RAM (поле «Системная RAM», `systemRamGb`, диапазоны 4–2048 ГБ; пусто — не учитывать). Если RAM указана и `ram_min > available_ram` при `offload_ratio > 0`, offload-размещение считается недопустимым: статус `NO_FIT`, причина `RAM_INSUFFICIENT`. Платформенная рекомендация при этом предупреждает, что требуемая RAM превышает указанную. До введения поля assumed-было, что RAM всегда достаточна.
+- Offload-feasible требует одновременно: dense-часть на GPU (MoE), лимит offload (0.5 dense / 0.9 expert-весов MoE), per-GPU fit, `maxParallel ≥ users`, `kv_required > 0`, `vram_used ≤ physical_vram`, `available_ram ≥ ram_min` (если RAM указана).
+- Не моделируется частичный offload KV-кеша, SSD-Offload (NVMe-уровень Strata) и гибридный offload различных движков.
 
 ## 7. Скорость
 

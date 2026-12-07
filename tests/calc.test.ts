@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFullMemory, offloadRamMinGb } from '../src/calc/core';
+import { computeFullMemory, kvPerTokenGb, MAX_OFFLOAD_RATIO, MOE_EXPERT_OFFLOAD_MAX, offloadRamMinGb } from '../src/calc/core';
 import { evaluateCatalog, evaluateModel, multiGpuAdvice } from '../src/calc/fit';
 import { recommendPlatform } from '../src/calc/platform';
 import { catalog, engine, gpu, gpuList, model, quant } from './fixtures';
@@ -346,5 +346,80 @@ describe('расчётное ядро и режим A', () => {
     // Малая эмбеддинг-модель по-прежнему помещается: «да»-случай не сломан.
     const small = evaluateModel({ ...base, model: model('qwen3-embedding-8b') });
     expect(small.status).toBe('FITS_FULL');
+  });
+
+  it('76. kv_layers: гибридное attention считает KV только по full-attention слоям', () => {
+    const qwen4 = model('qwen4_35b_a3b');
+    const nvfp4 = quant('nvfp4');
+    // qwen4exp: 30 слоёв linear attention (рекуррентное состояние) + 10 full-attention.
+    expect(qwen4.kv_layers).toBe(10);
+    expect(kvPerTokenGb(qwen4, nvfp4)).toBeCloseTo((2 * 10 * 2 * 256 * 2) / 1e9, 12);
+    // Модель без kv_layers: формула по всем слоям (регрессия).
+    const dense = model('llama-3.3-70b');
+    expect(dense.kv_layers).toBeUndefined();
+    const denseQuant = quant('q4_k_m');
+    expect(kvPerTokenGb(dense, denseQuant)).toBeCloseTo(
+      (2 * dense.n_layers * dense.n_kv_heads * dense.head_dim * denseQuant.kv_bytes_per_elem) / 1e9,
+      12,
+    );
+    // Сквозная проверка: KV @ 262144 для Qwen4 ≈ 5.4 ГБ вместо 21.5 ГБ по старой формуле на 40 слоёв.
+    expect(
+      evaluateModel({
+        gpus: gpuList('rtx5090', 1),
+        model: qwen4,
+        quant: nvfp4,
+        engine: engine('vllm'),
+        contextTokens: 262144,
+        users: 1,
+        profile: 'chat' as const,
+      }).full.kvRequiredGb,
+    ).toBeCloseTo((2 * 10 * 2 * 256 * 2 * 262144) / 1e9, 6);
+  });
+
+  it('77. MoE: experts выгружаются в RAM гранулярно — Qwen4 35B A3B на RTX 5070 Ti + Basalt', () => {
+    const base = {
+      gpus: gpuList('rtx5070ti', 1),
+      model: model('qwen4_35b_a3b'),
+      quant: quant('nvfp4'),
+      engine: engine('basalt'),
+      contextTokens: 262144,
+      users: 1,
+      profile: 'code' as const,
+      availableRamGb: 64,
+    };
+    // Веса 20.6 ГБ не помещаются в 14.4 ГБ бюджета, но dense-часть (9%) на GPU,
+    // а routed-эксперты уходят в RAM — конфигурация рабочая (FITS_WITH_RAM).
+    const evaluation = evaluateModel(base);
+    expect(evaluation.status).toBe('FITS_WITH_RAM');
+    expect(evaluation.reason).toBe('OK');
+    const offload = evaluation.offload!;
+    expect(offload.moe).toBe(true);
+    expect(offload.denseFits).toBe(true);
+    expect(offload.expertWeightsGb).toBeCloseTo(0.91 * 35 * 0.56 * 1.05, 6);
+    // Лимит MoE — по experts-весам (≤ 90%), а не по общей доле весов.
+    expect(offload.expertOffloadRatio).toBeGreaterThan(0.7);
+    expect(offload.expertOffloadRatio).toBeLessThanOrEqual(MOE_EXPERT_OFFLOAD_MAX);
+    // Общая доля выгруженных весов при этом выше dense-лимита 50%.
+    expect(offload.offloadRatio).toBeGreaterThan(MAX_OFFLOAD_RATIO);
+    expect(offload.ramInsufficient).toBe(false);
+
+    // Лимит experts превышен: тот же модель на RTX 3060 + llama.cpp + 262K.
+    const tight = evaluateModel({ ...base, gpus: gpuList('rtx3060', 1), engine: engine('llama_cpp') });
+    expect(tight.status).toBe('NO_FIT');
+    expect(tight.reason).toBe('OFFLOAD_TOO_LARGE');
+
+    // DENSE_OVERFLOW: dense-часть 235B MoE не помещается даже при полной выгрузке experts.
+    const denseOverflow = evaluateModel({
+      gpus: gpuList('rtx3060', 1),
+      model: model('qwen3-235b-a22b'),
+      quant: quant('q4_k_m'),
+      engine: engine('llama_cpp'),
+      contextTokens: 4096,
+      users: 1,
+      profile: 'chat' as const,
+      availableRamGb: 64,
+    });
+    expect(denseOverflow.status).toBe('NO_FIT');
+    expect(denseOverflow.reason).toBe('DENSE_OVERFLOW');
   });
 });

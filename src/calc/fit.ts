@@ -8,6 +8,8 @@ import {
   findDraftModel,
   isDsparkActive,
   kvEnabledFor,
+  MAX_OFFLOAD_RATIO,
+  MOE_EXPERT_OFFLOAD_MAX,
   type FullMemoryResult,
   type MemoryInput,
   type OffloadResult,
@@ -72,15 +74,21 @@ export function evaluateModel(input: EvaluationInput): ModelEvaluation {
     if (offload.feasible) {
       status = 'FITS_WITH_RAM';
       reason = 'OK';
+    } else if (offload.moe && !offload.denseFits) {
+      // Корневая причина: dense-часть не помещается в VRAM даже при полной
+      // выгрузке экспертов — проверка RAM здесь ни при чём.
+      reason = 'DENSE_OVERFLOW';
     } else if (offload.ramInsufficient) {
       // Указанная пользователем RAM не покрывает выгруженные веса.
       reason = 'RAM_INSUFFICIENT';
-    } else if (offload.offloadRatio > 0.5) {
+    } else if (
+      offload.moe
+        ? offload.expertOffloadRatio > MOE_EXPERT_OFFLOAD_MAX
+        : offload.offloadRatio > MAX_OFFLOAD_RATIO
+    ) {
       reason = 'OFFLOAD_TOO_LARGE';
     } else if (!offload.fitPerGpu) {
       reason = 'PER_GPU_OVERFLOW';
-    } else if (offload.maxParallel < Math.max(1, input.users)) {
-      reason = 'KV_DOES_NOT_FIT';
     } else {
       reason = 'KV_DOES_NOT_FIT';
     }

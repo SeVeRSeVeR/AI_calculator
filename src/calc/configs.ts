@@ -2,6 +2,7 @@ import type { Catalog, Engine, Gpu, Model, Profile, Quantization, SpeedEstimate 
 import { ru, type Dict } from '../i18n/index';
 import {
   MAX_OFFLOAD_RATIO,
+  MOE_EXPERT_OFFLOAD_MAX,
   computeFullMemory,
   computeOffloadMemory,
   dsparkWarning,
@@ -328,7 +329,8 @@ function pickMinConfigs(
       draftModel,
       availableRamGb: req.availableRamGb,
     });
-    if (!offload || !offload.feasible || offload.offloadRatio > 0.4) continue;
+    // MIN: offload ≤ 40%; для MoE доля считается по experts-весам (§6).
+    if (!offload || !offload.feasible || offload.effectiveOffloadRatio > 0.4) continue;
     const offloadSpeed = estimateSpeed({
       gpus: combo.gpus,
       model,
@@ -684,4 +686,4 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
   };
 }
 
-export const CONFIG_LIMITS = { MAX_OFFLOAD_RATIO } as const;
+export const CONFIG_LIMITS = { MAX_OFFLOAD_RATIO, MOE_EXPERT_OFFLOAD_MAX } as const;
