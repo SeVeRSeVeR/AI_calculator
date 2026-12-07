@@ -1,119 +1,122 @@
+import { useI18n } from '../i18n/useI18n';
 import type { HardwareConfig } from '../calc/configs';
 import { gb, money, num, pct, tps } from './format';
 import { PlatformPanel } from './PlatformPanel';
-
-const TITLES: Record<HardwareConfig['kind'], string> = {
-  MIN: 'Минимальная',
-  OPTIMAL: 'Оптимальная',
-  MAX: 'Максимальная',
-};
-
-const SUBTITLES: Record<HardwareConfig['kind'], string> = {
-  MIN: 'Наименьшая суммарная VRAM; допускается offload до 40% весов.',
-  OPTIMAL: '100% весов и полный KV-пул в VRAM, запас 15–30%, все пользователи обслуживаются.',
-  MAX: 'Запас на рост: ×1.5 VRAM и ×2 к параллелизму относительно оптимальной.',
-};
+import { VramBar } from './VramBar';
 
 export function ConfigCard({ config, collapsed }: { config: HardwareConfig; collapsed?: boolean }) {
-  const total = Math.max(0.001, config.allocatedVramGb);
+  const { locale, t } = useI18n();
   const reserved = Math.max(0, config.vramUsedGb - config.weightsInVramGb - config.kvGb);
-  const weightsPct = Math.min(100, (config.weightsInVramGb / total) * 100);
-  const kvPct = Math.min(100 - weightsPct, (config.kvGb / total) * 100);
-  const reservedPct = Math.min(100 - weightsPct - kvPct, (reserved / total) * 100);
-  const freePct = Math.max(0, 100 - weightsPct - kvPct - reservedPct);
+
+  const segments = [
+    { label: t.labels.weights, gb: config.weightsInVramGb, className: 'bar-weights' },
+    { label: t.labels.kv, gb: config.kvGb, className: 'bar-kv' },
+    { label: t.labels.overhead, gb: reserved, className: 'bar-reserved' },
+  ];
+  const extraLegend =
+    config.weightsOffloadedGb > 0
+      ? [{ label: t.labels.offload, gb: config.weightsOffloadedGb, className: 'legend-swatch--ram' }]
+      : [];
 
   return (
     <article className={`config-card config-card--${config.kind.toLowerCase()}`}>
       <header className="config-head">
         <div>
           <span className="eyebrow">{config.kind}</span>
-          <h3>{collapsed ? 'Оптимальная — MAX не требуется' : TITLES[config.kind]}</h3>
-          <p>{collapsed ? 'Оптимальная конфигурация уже покрывает двукратный рост нагрузки.' : SUBTITLES[config.kind]}</p>
+          <h3>{collapsed ? t.configCard.collapsedTitle : t.configCard.titles[config.kind]}</h3>
+          <p>{collapsed ? t.configCard.collapsedSubtitle : t.configCard.subtitles[config.kind]}</p>
         </div>
-        <div className="config-price">{money(config.priceUsd)}</div>
+        <div className="config-price">{money(config.priceUsd, locale)}</div>
       </header>
 
       <div className="config-gpu">
         <strong>{config.gpuCount} × {config.gpu.name}</strong>
         <span>
-          {gb(config.physicalVramGb)} физически · {gb(config.allocatedVramGb)} доступно · {gb(config.vramUsedGb)} занято ·{' '}
+          {gb(config.physicalVramGb, locale)} {t.configCard.physically} · {gb(config.allocatedVramGb, locale)}{' '}
+          {t.configCard.available} · {gb(config.vramUsedGb, locale)} {t.configCard.used} ·{' '}
           {config.gpu.class === 'datacenter' ? 'datacenter' : config.gpu.class === 'prosumer' ? 'prosumer' : 'consumer'} ·{' '}
           {config.interconnect}
         </span>
       </div>
 
-      <div
-        className="vram-bar"
-        role="img"
-        aria-label={`VRAM: веса ${gb(config.weightsInVramGb)}, KV ${gb(config.kvGb)}, резерв ${gb(reserved)}, свободно ${gb((freePct / 100) * total)}`}
-      >
-        <span className="bar-weights" style={{ width: `${weightsPct}%` }} title={`Веса: ${gb(config.weightsInVramGb)}`} />
-        <span className="bar-kv" style={{ width: `${kvPct}%` }} title={`KV: ${gb(config.kvGb)}`} />
-        <span className="bar-reserved" style={{ width: `${reservedPct}%` }} title={`Резерв: ${gb(reserved)}`} />
-        <span className="bar-free" style={{ width: `${freePct}%` }} />
-      </div>
+      <VramBar
+        segments={segments}
+        totalGb={config.allocatedVramGb}
+        extraLegend={extraLegend}
+        perGpu={{
+          usedGb: config.vramUsedGb / config.gpuCount,
+          budgetGb: config.allocatedVramGb / config.gpuCount,
+          count: config.gpuCount,
+          gpuName: config.gpu.name,
+        }}
+      />
 
       <dl className="metrics">
         <div>
-          <dt>Веса в VRAM</dt>
-          <dd>{gb(config.weightsInVramGb)}</dd>
+          <dt>{t.modelCard.weightsInVram}</dt>
+          <dd>{gb(config.weightsInVramGb, locale)}</dd>
         </div>
         <div>
-          <dt>KV-кеш</dt>
-          <dd>{gb(config.kvGb)}</dd>
+          <dt>{t.labels.kv}</dt>
+          <dd>{gb(config.kvGb, locale)}</dd>
         </div>
         <div>
-          <dt>В RAM</dt>
-          <dd>{config.weightsOffloadedGb > 0 ? `${gb(config.weightsOffloadedGb)} (${pct(config.offloadRatio)})` : '—'}</dd>
+          <dt>{t.labels.offload}</dt>
+          <dd>{config.weightsOffloadedGb > 0 ? `${gb(config.weightsOffloadedGb, locale)} (${pct(config.offloadRatio, locale)})` : '—'}</dd>
         </div>
         <div>
-          <dt>Запас VRAM</dt>
-          <dd>{pct(Math.max(0, config.spareRatio))}</dd>
+          <dt>{t.configCard.spareVram}</dt>
+          <dd>{pct(Math.max(0, config.spareRatio), locale)}</dd>
         </div>
         <div>
-          <dt>Max parallel</dt>
+          <dt>{t.labels.maxParallel}</dt>
           <dd>{config.maxParallel}</dd>
         </div>
         <div>
-          <dt>Скорость / seq</dt>
-          <dd>{tps(config.speed.tokPerSeqMin)}–{tps(config.speed.tokPerSeqMax)} tok/s</dd>
+          <dt>{t.modelCard.speedPerSeq}</dt>
+          <dd>{tps(config.speed.tokPerSeqMin, locale)}–{tps(config.speed.tokPerSeqMax, locale)} tok/s</dd>
         </div>
         <div>
-          <dt>Суммарно</dt>
-          <dd>{tps(config.speed.totalTokS)} tok/s</dd>
+          <dt>{t.modelCard.total}</dt>
+          <dd>{tps(config.speed.totalTokS, locale)} tok/s</dd>
         </div>
         <div>
-          <dt>Батч-эффективность</dt>
-          <dd>{num(config.speed.batchEfficiency * 100, 0)}%</dd>
+          <dt>{t.configCard.batchEfficiency}</dt>
+          <dd>{num(config.speed.batchEfficiency * 100, 0, locale)}%</dd>
         </div>
       </dl>
 
       {config.dsparkRequested ? (
         config.dsparkSpeedup > 1 ? (
           <p className="model-dspark">
-            DSpark: +{num((config.dsparkSpeedup - 1) * 100, 0)}% к скорости (draft-модель{' '}
-            {gb(config.draftWeightsGb)})
+            {t.dspark.applied(num((config.dsparkSpeedup - 1) * 100, 0, locale), gb(config.draftWeightsGb, locale))}
           </p>
         ) : (
-          <p className="model-warning">{config.dsparkWarning ?? 'DSpark не применён.'}</p>
+          <p className="model-warning">{config.dsparkWarning ?? t.dspark.notApplied}</p>
         )
       ) : null}
 
       {config.offloadRatio > 0 ? (
         <p className="model-warning">
-          {pct(config.offloadRatio)} весов в RAM, ожидаемое падение скорости ~
-          {num(1 / Math.max(config.speed.offloadPenalty, 0.01), 1)}×. RAM и CPU рассчитаны с учётом offload.
+          {t.offload.configWarning(
+            pct(config.offloadRatio, locale),
+            num(1 / Math.max(config.speed.offloadPenalty, 0.01), 1, locale),
+          )}
         </p>
       ) : null}
 
       <PlatformPanel platform={config.platform} compact />
 
       {config.warnings.length > 0 ? (
-        <ul className="warnings" aria-label="Предупреждения конфигурации">
+        <ul className="warnings" aria-label={t.configCard.warningsAria}>
           {config.warnings.map((warning) => (
             <li key={warning}>{warning}</li>
           ))}
         </ul>
+      ) : null}
+
+      {t.configCard.priceNote ? (
+        <p className="muted config-price-note">{t.configCard.priceNote}</p>
       ) : null}
     </article>
   );

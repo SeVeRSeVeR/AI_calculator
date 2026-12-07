@@ -132,6 +132,34 @@ code {
   flex-wrap: wrap;
 }
 
+.locale-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  align-self: center;
+}
+
+.locale-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.locale-button:hover {
+  color: var(--text);
+}
+.locale-button.active {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--text);
+}
+
 /* Tabs */
 .mode-tabs {
   display: grid;
@@ -623,6 +651,197 @@ input::placeholder {
 .bar-reserved { background: #475569; }
 .bar-free { background: transparent; }
 .bar-overflow { background: var(--bad); }
+
+/* VRAM bar: обёртка, легенда, per-GPU разбивка */
+.vram-bar-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.vram-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+.legend-swatch--free {
+  background: transparent;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+}
+.legend-swatch--ram {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(251, 146, 60, 0.85) 0 3px,
+    rgba(251, 146, 60, 0.35) 3px 6px
+  );
+}
+.vram-pergpu {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.vram-pergpu-bars {
+  display: flex;
+  gap: 4px;
+}
+.vram-pergpu-bar {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: #060b14;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+.bar-pergpu {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2dd4bf, #5eead4);
+  transition: width 220ms ease;
+}
+.vram-pergpu-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+/* Speed chart (Mode A) */
+.speed-chart {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--panel);
+  padding: 16px;
+}
+.speed-chart-caption {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.speed-chart-scroll {
+  overflow-x: auto;
+}
+.speed-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.speed-chart-label {
+  fill: #c3d0e2;
+  font-size: 11.5px;
+  font-family: var(--font);
+}
+.speed-chart-value {
+  fill: var(--text);
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 650;
+}
+.speed-chart-target-label {
+  fill: #a5b4fc;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* Results toolbar: фильтр + сортировка + переключатель вида */
+.results-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.results-sort {
+  min-width: 210px;
+}
+.results-sort label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.results-sort select {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(11, 18, 36, 0.72);
+}
+.view-toggle-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.view-toggle-button:hover {
+  color: var(--text);
+}
+.view-toggle-button.active {
+  color: #f2fffc;
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.18), rgba(129, 140, 248, 0.2));
+}
+
+/* Form errors summary */
+.form-errors {
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.07);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+}
+.form-errors strong {
+  color: #fca5a5;
+}
+.form-errors ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+.form-errors button {
+  border: 0;
+  background: transparent;
+  color: #fecaca;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(254, 202, 202, 0.35);
+  text-underline-offset: 3px;
+}
+.form-errors button:hover {
+  color: #fff;
+}
 
 .metrics {
   display: grid;

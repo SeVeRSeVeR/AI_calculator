@@ -32,6 +32,13 @@
           "fp8_tensor_cores": { "type": "boolean" },
           "class": { "enum": ["consumer", "prosumer", "datacenter"] },
           "release_year": { "type": "integer", "minimum": 2015, "maximum": 2030 },
+          "arch": {
+            "enum": [
+              "ampere", "ada", "hopper", "blackwell",
+              "rdna3", "rdna4", "cdna3", "cdna4",
+              "apple_silicon", "battlemage"
+            ]
+          },
           "unified_memory": { "type": "boolean" },
           "rocm_support": { "type": "boolean" },
           "xpu_support": { "type": "boolean" },

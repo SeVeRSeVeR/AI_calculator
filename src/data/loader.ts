@@ -47,7 +47,10 @@ function validateQuant(value: unknown, index: number): Quantization {
   assert(isRecord(value), `quantizations[${index}] не объект`);
   assert(typeof value.id === 'string', `quantizations[${index}].id отсутствует`);
   assert(typeof value.bytes_per_param === 'number' && value.bytes_per_param > 0, `quantizations[${index}].bytes_per_param некорректен`);
-  assert(value.family === 'gpu' || value.family === 'gguf', `quantizations[${index}].family некорректен`);
+  assert(
+    value.family === 'gpu' || value.family === 'gguf' || value.family === 'nvfp4',
+    `quantizations[${index}].family некорректен`,
+  );
   return value as unknown as Quantization;
 }
 
@@ -119,7 +122,7 @@ export function quantizationsForEngine(catalog: Catalog, engineId: string): Quan
 
 export function defaultQuantForEngine(catalog: Catalog, engineId: string): Quantization {
   const family = catalog.engines.find((engine) => engine.id === engineId)?.quant_family ?? 'gpu';
-  const preferred = family === 'gguf' ? 'q4_k_m' : 'awq_4bit';
+  const preferred = family === 'gguf' ? 'q4_k_m' : family === 'nvfp4' ? 'nvfp4' : 'awq_4bit';
   return (
     catalog.quantizations.find((quant) => quant.id === preferred && quant.family === family) ??
     catalog.quantizations.find((quant) => quant.family === family) ??
@@ -129,6 +132,6 @@ export function defaultQuantForEngine(catalog: Catalog, engineId: string): Quant
 
 export function engineForQuant(catalog: Catalog, quantId: string): Engine {
   const quant = catalog.quantizations.find((item) => item.id === quantId) ?? catalog.quantizations[0];
-  const engineId = quant.family === 'gguf' ? 'llama_cpp' : 'vllm';
+  const engineId = quant.family === 'gguf' ? 'llama_cpp' : quant.family === 'nvfp4' ? 'basalt' : 'vllm';
   return catalog.engines.find((engine) => engine.id === engineId) ?? catalog.engines[0];
 }

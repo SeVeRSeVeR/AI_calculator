@@ -1,5 +1,5 @@
 import type { Catalog, Model } from '../data/types';
-import { ru } from '../i18n/ru';
+import { ru, type Dict } from '../i18n/index';
 import type { ModeAForm, ModeBForm } from './forms';
 
 export interface ValidationResult {
@@ -22,97 +22,103 @@ export function validateCommonNumber(
   min: number,
   max: number,
   errors: Partial<Record<string, string>>,
+  dict: Dict = ru,
 ): void {
   if (isBlank(value)) {
-    errors[field] = ru.validation.required;
+    errors[field] = dict.validation.required;
     return;
   }
   if (!isInteger(Number(value))) {
-    errors[field] = ru.validation.integer;
+    errors[field] = dict.validation.integer;
     return;
   }
   const number = Number(value);
-  if (number < min || number > max) errors[field] = ru.validation.required;
+  if (number < min || number > max) errors[field] = dict.validation.required;
 }
 
-export function validateModeA(form: ModeAForm, catalog: Catalog): ValidationResult {
+export function validateModeA(form: ModeAForm, catalog: Catalog, dict: Dict = ru): ValidationResult {
   const errors: Partial<Record<string, string>> = {};
   const warnings: Partial<Record<string, string>> = {};
 
-  if (!form.gpuId) errors.gpuId = ru.validation.gpuRequired;
-  else if (!catalog.gpus.some((gpu) => gpu.id === form.gpuId)) errors.gpuId = ru.validation.gpuRequired;
+  if (!form.gpuId) errors.gpuId = dict.validation.gpuRequired;
+  else if (!catalog.gpus.some((gpu) => gpu.id === form.gpuId)) errors.gpuId = dict.validation.gpuRequired;
 
-  if (isBlank(form.gpuCount)) errors.gpuCount = ru.validation.required;
+  if (isBlank(form.gpuCount)) errors.gpuCount = dict.validation.required;
   else if (!isInteger(Number(form.gpuCount)) || Number(form.gpuCount) < 1 || Number(form.gpuCount) > 8) {
-    errors.gpuCount = ru.validation.gpuCount;
+    errors.gpuCount = dict.validation.gpuCount;
   }
 
-  if (isBlank(form.context)) errors.context = ru.validation.required;
+  if (isBlank(form.context)) errors.context = dict.validation.required;
   else if (!isInteger(Number(form.context)) || Number(form.context) < 1 || Number(form.context) > 1_048_576) {
-    errors.context = ru.validation.contextRange;
+    errors.context = dict.validation.contextRange;
   } else if (Number(form.context) < 512) {
-    warnings.context = ru.validation.contextSmall;
+    warnings.context = dict.validation.contextSmall;
   }
 
-  if (isBlank(form.users)) errors.users = ru.validation.required;
+  if (isBlank(form.users)) errors.users = dict.validation.required;
   else if (!isInteger(Number(form.users)) || Number(form.users) < 1 || Number(form.users) > 10_000) {
-    errors.users = ru.validation.usersRange;
+    errors.users = dict.validation.usersRange;
   } else if (Number(form.users) > 1_000) {
-    warnings.users = ru.validation.usersLarge;
+    warnings.users = dict.validation.usersLarge;
   }
 
   if (!isBlank(form.targetToks)) {
     if (!isInteger(Number(form.targetToks)) || Number(form.targetToks) < 1 || Number(form.targetToks) > 1_000) {
-      errors.targetToks = ru.validation.targetRange;
+      errors.targetToks = dict.validation.targetRange;
     }
   }
 
   if (!isBlank(form.utilTarget)) {
     const util = Number(form.utilTarget);
-    if (!Number.isFinite(util) || util < 0.8 || util > 0.95) errors.utilTarget = ru.validation.utilRange;
+    if (!Number.isFinite(util) || util < 0.8 || util > 0.95) errors.utilTarget = dict.validation.utilRange;
   }
 
   if (!catalog.quantizations.some((quant) => quant.id === form.quantId)) {
-    errors.quantId = ru.validation.quantRequired;
+    errors.quantId = dict.validation.quantRequired;
   }
   if (!catalog.engines.some((engine) => engine.id === form.engineId)) {
-    errors.engineId = ru.validation.engineRequired;
+    errors.engineId = dict.validation.engineRequired;
   }
 
   return { errors, warnings, valid: Object.keys(errors).length === 0 };
 }
 
-export function validateModeB(form: ModeBForm, catalog: Catalog, model: Model | undefined): ValidationResult {
+export function validateModeB(
+  form: ModeBForm,
+  catalog: Catalog,
+  model: Model | undefined,
+  dict: Dict = ru,
+): ValidationResult {
   const errors: Partial<Record<string, string>> = {};
   const warnings: Partial<Record<string, string>> = {};
 
-  if (!form.modelId) errors.modelId = ru.validation.modelRequired;
-  else if (!model) errors.modelId = ru.validation.modelRequired;
-  else if (model.is_draft) errors.modelId = ru.validation.modelDraft;
+  if (!form.modelId) errors.modelId = dict.validation.modelRequired;
+  else if (!model) errors.modelId = dict.validation.modelRequired;
+  else if (model.is_draft) errors.modelId = dict.validation.modelDraft;
 
-  if (isBlank(form.context)) errors.context = ru.validation.required;
+  if (isBlank(form.context)) errors.context = dict.validation.required;
   else if (!isInteger(Number(form.context)) || Number(form.context) < 1 || Number(form.context) > 1_048_576) {
-    errors.context = ru.validation.contextRange;
+    errors.context = dict.validation.contextRange;
   } else if (model && Number(form.context) > model.max_context) {
-    errors.context = ru.validation.contextOverMax(model.max_context);
+    errors.context = dict.validation.contextOverMax(model.max_context);
   } else if (Number(form.context) < 512) {
-    warnings.context = ru.validation.contextSmall;
+    warnings.context = dict.validation.contextSmall;
   }
 
-  if (isBlank(form.users)) errors.users = ru.validation.required;
+  if (isBlank(form.users)) errors.users = dict.validation.required;
   else if (!isInteger(Number(form.users)) || Number(form.users) < 1 || Number(form.users) > 10_000) {
-    errors.users = ru.validation.usersRange;
+    errors.users = dict.validation.usersRange;
   } else if (Number(form.users) > 1_000) {
-    warnings.users = ru.validation.usersLarge;
+    warnings.users = dict.validation.usersLarge;
   }
 
-  if (isBlank(form.targetToks)) errors.targetToks = ru.validation.required;
+  if (isBlank(form.targetToks)) errors.targetToks = dict.validation.required;
   else if (!isInteger(Number(form.targetToks)) || Number(form.targetToks) < 1 || Number(form.targetToks) > 1_000) {
-    errors.targetToks = ru.validation.targetRange;
+    errors.targetToks = dict.validation.targetRange;
   }
 
   if (!catalog.quantizations.some((quant) => quant.id === form.quantId)) {
-    errors.quantId = ru.validation.quantRequired;
+    errors.quantId = dict.validation.quantRequired;
   }
 
   return { errors, warnings, valid: Object.keys(errors).length === 0 };

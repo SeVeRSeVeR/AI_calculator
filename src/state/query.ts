@@ -1,4 +1,5 @@
 import type { Profile } from '../data/types';
+import { isLocale, type Locale } from '../i18n/index';
 import {
   DEFAULT_MODE_A,
   DEFAULT_MODE_B,
@@ -13,6 +14,8 @@ export interface Seed {
   mode?: Mode;
   a?: Partial<ModeAForm>;
   b?: Partial<ModeBForm>;
+  /** ?lang= из query — имеет приоритет над localStorage и автоопределением. */
+  lang?: Locale;
   fromQuery: boolean;
   ignored: boolean;
 }
@@ -33,7 +36,7 @@ function parseFloatParam(raw: string | null, min: number, max: number): number |
 }
 
 const QUERY_KEYS = new Set([
-  'mode', 'gpu', 'n', 'ctx', 'u', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds',
+  'mode', 'gpu', 'n', 'ctx', 'u', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds', 'lang',
 ]);
 
 export function readSeed(): Seed | null {
@@ -44,6 +47,7 @@ export function readSeed(): Seed | null {
   const ignoredKeys: string[] = [];
   const a: Partial<ModeAForm> = {};
   const b: Partial<ModeBForm> = {};
+  let lang: Locale | undefined;
   let ignored = false;
 
   for (const key of params.keys()) {
@@ -52,6 +56,10 @@ export function readSeed(): Seed | null {
       ignored = true;
     }
   }
+
+  const langRaw = params.get('lang');
+  if (isLocale(langRaw)) lang = langRaw;
+  else if (langRaw !== null) ignored = true;
 
   const modeRaw = params.get('mode');
   let mode: Mode | undefined;
@@ -124,7 +132,7 @@ export function readSeed(): Seed | null {
 
   if (ignoredKeys.length > 0) ignored = true;
 
-  return { mode, a, b, fromQuery: true, ignored };
+  return { mode, a, b, lang, fromQuery: true, ignored };
 }
 
 function readStoredSeed(): Seed | null {
@@ -178,9 +186,10 @@ function sanitizeStoredB(raw: Partial<ModeBForm> | undefined): Partial<ModeBForm
   return out;
 }
 
-export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm): URLSearchParams {
+export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale): URLSearchParams {
   const params = new URLSearchParams();
   params.set('mode', mode);
+  if (locale) params.set('lang', locale);
   if (mode === 'a') {
     if (a.gpuId) params.set('gpu', a.gpuId);
     if (a.gpuCount !== '') params.set('n', String(a.gpuCount));
@@ -204,9 +213,9 @@ export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm): URLSea
   return params;
 }
 
-export function shareUrl(mode: Mode, a: ModeAForm, b: ModeBForm): string {
+export function shareUrl(mode: Mode, a: ModeAForm, b: ModeBForm, locale?: Locale): string {
   const url = new URL(window.location.href);
-  url.search = buildShareParams(mode, a, b).toString();
+  url.search = buildShareParams(mode, a, b, locale).toString();
   url.hash = '';
   return url.toString();
 }
@@ -216,6 +225,26 @@ export function persistState(mode: Mode, a: ModeAForm, b: ModeBForm): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, a, b }));
   } catch {
     // localStorage может быть недоступен в приватном режиме — молча пропускаем.
+  }
+}
+
+/** Язык интерфейса хранится отдельно от расчётного состояния: resetAll его не сбрасывает. */
+export const LANG_STORAGE_KEY = 'llmcalc.lang';
+
+export function readStoredLang(): Locale | undefined {
+  try {
+    const raw = window.localStorage.getItem(LANG_STORAGE_KEY);
+    return isLocale(raw) ? raw : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function persistLang(locale: Locale): void {
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, locale);
+  } catch {
+    // ignore
   }
 }
 

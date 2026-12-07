@@ -1,4 +1,5 @@
 import type { Catalog, Engine, Gpu, Model, Profile, Quantization, SpeedEstimate } from '../data/types';
+import { ru, type Dict } from '../i18n/index';
 import {
   MAX_OFFLOAD_RATIO,
   computeFullMemory,
@@ -77,6 +78,8 @@ export interface ModeBRequest {
   profile: Profile;
   useDSpark?: boolean;
   draftModel?: Model | null;
+  /** Словарь сообщений для warnings/reason/recommendations; по умолчанию ru. */
+  dict?: Dict;
 }
 
 interface Combo {
@@ -85,9 +88,12 @@ interface Combo {
   gpus: Gpu[];
 }
 
-function listCombos(catalog: Catalog): Combo[] {
+function listCombos(catalog: Catalog, engine?: Engine): Combo[] {
   const combos: Combo[] = [];
   for (const gpu of catalog.gpus) {
+    // Движок с requires_arch совместим только с картами той же архитектуры
+    // (например, basalt — только Blackwell). GPU без указанного arch не фильтруем.
+    if (engine?.requires_arch && gpu.arch && gpu.arch !== engine.requires_arch) continue;
     const maxCount = gpu.unified_memory ? 1 : 8;
     for (let count = 1; count <= maxCount; count += 1) {
       combos.push({ gpu, count, gpus: Array.from({ length: count }, () => gpu) });
@@ -97,7 +103,8 @@ function listCombos(catalog: Catalog): Combo[] {
 }
 
 function engineForQuant(catalog: Catalog, quant: Quantization): Engine {
-  const id = quant.family === 'gguf' ? 'llama_cpp' : 'vllm';
+  const id =
+    quant.family === 'gguf' ? 'llama_cpp' : quant.family === 'nvfp4' ? 'basalt' : 'vllm';
   return catalog.engines.find((engine) => engine.id === id) ?? catalog.engines[0];
 }
 
@@ -112,8 +119,9 @@ function configFromFull(
   quant: Quantization,
   profile: Profile,
   catalog: Catalog,
-  useDSpark?: boolean,
-  draftModel?: Model | null,
+  useDSpark: boolean | undefined,
+  draftModel: Model | null | undefined,
+  dict: Dict = ru,
 ): HardwareConfig {
   const speed = estimateSpeed({
     gpus: combo.gpus,
@@ -125,21 +133,24 @@ function configFromFull(
     useDSpark,
     draftModel,
   });
-  const platform = recommendPlatform({
-    gpus: combo.gpus,
-    cpus: catalog.cpus,
-    weightsGb: full.weightsGb,
-    weightsOffloadedGb: 0,
-    offloadRatio: 0,
-    unifiedMemory: combo.gpu.unified_memory,
-  });
-  const advice = multiGpuAdvice(combo.gpus, engine);
+  const platform = recommendPlatform(
+    {
+      gpus: combo.gpus,
+      cpus: catalog.cpus,
+      weightsGb: full.weightsGb,
+      weightsOffloadedGb: 0,
+      offloadRatio: 0,
+      unifiedMemory: combo.gpu.unified_memory,
+    },
+    dict,
+  );
+  const advice = multiGpuAdvice(combo.gpus, engine, dict);
   const warnings = [...platform.warnings];
-  const dsparkNote = dsparkWarning(engine, useDSpark, draftModel);
+  const dsparkNote = dsparkWarning(engine, useDSpark, draftModel, dict);
   if (dsparkNote) warnings.push(dsparkNote);
   if (advice.warning) warnings.push(advice.warning);
   if (full.maxParallel < full.users) {
-    warnings.push(`KV-пула хватает на ${full.maxParallel} из ${full.users} одновременных пользователей.`);
+    warnings.push(dict.kvPool.warning(full.maxParallel, full.users));
   }
   const gpuPrice = combo.gpu.price_usd ?? null;
   return {
@@ -181,6 +192,7 @@ function configFromOffload(
   catalog: Catalog,
   useDSpark?: boolean,
   draftModel?: Model | null,
+  dict: Dict = ru,
 ): HardwareConfig {
   const speed = estimateSpeed({
     gpus: combo.gpus,
@@ -193,21 +205,24 @@ function configFromOffload(
     useDSpark,
     draftModel,
   });
-  const platform = recommendPlatform({
-    gpus: combo.gpus,
-    cpus: catalog.cpus,
-    weightsGb: full.weightsGb,
-    weightsOffloadedGb: offload.weightsOffloadedGb,
-    offloadRatio: offload.offloadRatio,
-    unifiedMemory: combo.gpu.unified_memory,
-  });
-  const advice = multiGpuAdvice(combo.gpus, engine);
+  const platform = recommendPlatform(
+    {
+      gpus: combo.gpus,
+      cpus: catalog.cpus,
+      weightsGb: full.weightsGb,
+      weightsOffloadedGb: offload.weightsOffloadedGb,
+      offloadRatio: offload.offloadRatio,
+      unifiedMemory: combo.gpu.unified_memory,
+    },
+    dict,
+  );
+  const advice = multiGpuAdvice(combo.gpus, engine, dict);
   const warnings = [...platform.warnings];
-  const dsparkNote = dsparkWarning(engine, useDSpark, draftModel);
+  const dsparkNote = dsparkWarning(engine, useDSpark, draftModel, dict);
   if (dsparkNote) warnings.push(dsparkNote);
   if (advice.warning) warnings.push(advice.warning);
   if (offload.maxParallel < full.users) {
-    warnings.push(`KV-пула хватает на ${offload.maxParallel} из ${full.users} одновременных пользователей.`);
+    warnings.push(dict.kvPool.warning(offload.maxParallel, full.users));
   }
   const gpuPrice = combo.gpu.price_usd ?? null;
   return {
@@ -276,7 +291,7 @@ function pickMinConfigs(
       fullSpeedEstimate.tokPerSeq >= targetToks * 0.5;
 
     if (fullOk) {
-      candidates.push(configFromFull('MIN', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel));
+      candidates.push(configFromFull('MIN', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
       continue;
     }
 
@@ -303,7 +318,7 @@ function pickMinConfigs(
       draftModel,
     });
     if (offload.maxParallel < users || offloadSpeed.tokPerSeq < targetToks * 0.5) continue;
-    candidates.push(configFromOffload('MIN', combo, offload, full, engine, model, quant, profile, catalog, useDSpark, draftModel));
+    candidates.push(configFromOffload('MIN', combo, offload, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
   candidates.sort(
@@ -351,7 +366,7 @@ function pickOptimalConfig(
       draftModel,
     });
     if (speed.tokPerSeq < targetToks) continue;
-    candidates.push(configFromFull('OPTIMAL', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel));
+    candidates.push(configFromFull('OPTIMAL', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
   candidates.sort(
@@ -403,7 +418,7 @@ function pickMaxConfig(
       draftModel,
     });
     if (speed.tokPerSeq < targetToks) continue;
-    scored.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel));
+    scored.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
   const preferred = scored
@@ -414,7 +429,7 @@ function pickMaxConfig(
   const fallback = scored.sort((a, b) => b.physicalVramGb - a.physicalVramGb || priceOf(a) - priceOf(b));
   if (fallback.length > 0) {
     const config = fallback[0];
-    config.warnings.push('Каталог не позволяет увеличить VRAM в 1.5× — выбрана максимальная доступная конфигурация.');
+    config.warnings.push(req.dict?.calc.maxVramFallback ?? ru.calc.maxVramFallback);
     return config;
   }
 
@@ -434,7 +449,7 @@ function pickMaxConfig(
       draftModel,
     });
     if (!full.fitPerGpu || full.kvPoolGb <= 0) continue;
-    all.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel));
+    all.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
   const largest = all.sort((a, b) => b.physicalVramGb - a.physicalVramGb || priceOf(a) - priceOf(b))[0];
   if (!largest) return null;
@@ -490,9 +505,15 @@ function enforceMonotonic(min: HardwareConfig | null, optimal: HardwareConfig | 
 
 function smallerModelRecommendations(req: ModeBRequest, combos: Combo[]): Recommendation[] {
   const { catalog, model, quant, contextTokens, users, profile } = req;
+  const dict = req.dict ?? ru;
   const out: Recommendation[] = [];
+  const recEngine = engineForQuant(catalog, quant);
   const biggest = [...catalog.gpus]
-    .filter((gpu) => !gpu.unified_memory)
+    .filter(
+      (gpu) =>
+        !gpu.unified_memory &&
+        (!recEngine.requires_arch || !gpu.arch || gpu.arch === recEngine.requires_arch),
+    )
     .sort((a, b) => b.vram_gb - a.vram_gb)[0];
   const bestGpus = biggest ? Array.from({ length: 8 }, () => biggest) : (combos[combos.length - 1]?.gpus ?? []);
   const smaller = catalog.models
@@ -524,7 +545,9 @@ function smallerModelRecommendations(req: ModeBRequest, combos: Combo[]): Recomm
       out.push({
         kind: 'model',
         label: candidate.name,
-        description: `${candidate.params_total_b}B, ${candidate.max_context.toLocaleString('ru-RU')} токенов контекста.`,
+        description: `${candidate.params_total_b}B, ${candidate.max_context.toLocaleString(
+          dict === ru ? 'ru-RU' : 'en-US',
+        )} ${dict.units.tokens} контекста.`,
         patch: { modelId: candidate.id },
       });
       if (out.length >= 3) break;
@@ -535,11 +558,12 @@ function smallerModelRecommendations(req: ModeBRequest, combos: Combo[]): Recomm
 
 export function buildConfigurations(req: ModeBRequest): ModeBResult {
   const { catalog, model, quant, users, targetToks } = req;
+  const dict = req.dict ?? ru;
   const engine = engineForQuant(catalog, quant);
   const contextTokens = effectiveContext(model, req.contextTokens);
   const draftModel = req.useDSpark ? findDraftModel(catalog.models, model.id) : null;
   const effectiveReq: ModeBRequest = { ...req, contextTokens, draftModel };
-  const combos = listCombos(catalog);
+  const combos = listCombos(catalog, engine);
 
   const minCandidates = pickMinConfigs(effectiveReq, engine, combos);
   const min = minCandidates[0] ?? null;
@@ -550,8 +574,8 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
     if (contextTokens > 512) {
       recommendations.push({
         kind: 'context',
-        label: `Уменьшить контекст до ${Math.max(512, Math.floor(contextTokens / 2)).toLocaleString('ru-RU')}`,
-        description: 'KV-кеш растёт линейно по контексту и числу пользователей.',
+        label: dict.calc.recContextLabel(contextTokens),
+        description: dict.calc.recContextDescription,
         patch: { context: Math.max(512, Math.floor(contextTokens / 2)) },
       });
     }
@@ -562,8 +586,8 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
       if (cheaper) {
         recommendations.push({
           kind: 'quant',
-          label: `Снизить квантизацию до ${cheaper.name}`,
-          description: 'Меньше байт на параметр — меньше весов в VRAM.',
+          label: dict.calc.recQuantLabel(cheaper.name),
+          description: dict.calc.recQuantDescription,
           patch: { quantId: cheaper.id },
         });
       }
@@ -582,7 +606,7 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
       optimal: null,
       max: null,
       maxEqualsOptimal: false,
-      reason: `Модель не помещается полностью в VRAM при ${users} пользователях, контексте ${contextTokens.toLocaleString('ru-RU')} и квантизации ${quant.name}.`,
+      reason: dict.calc.impossibleReason(users, contextTokens, quant.name),
       recommendations,
     };
   }
@@ -597,7 +621,10 @@ export function buildConfigurations(req: ModeBRequest): ModeBResult {
 
   if (min?.offloadRatio && min.offloadRatio > 0) {
     min.warnings.push(
-      `MIN: ${round(min.offloadRatio * 100, 0)}% весов в RAM, ожидаемое падение скорости ~${round(1 / Math.max(min.speed.offloadPenalty, 0.01), 1)}×.`,
+      dict.calc.minOffloadWarning(
+        round(min.offloadRatio * 100, 0),
+        round(1 / Math.max(min.speed.offloadPenalty, 0.01), 1),
+      ),
     );
   }
 

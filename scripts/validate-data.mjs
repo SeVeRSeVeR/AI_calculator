@@ -10,8 +10,8 @@ addFormats(ajv);
 const pairs = [
   ['gpus', 15],
   ['models', 25],
-  ['quantizations', 10],
-  ['engines', 4],
+  ['quantizations', 13],
+  ['engines', 5],
   ['cpus', 10],
 ];
 

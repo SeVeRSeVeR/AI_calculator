@@ -1,6 +1,6 @@
 {
-  "catalog_version": "2026.11",
-  "collected_at": "2026-11-16",
+  "catalog_version": "2026.12",
+  "collected_at": "2026-12-07",
   "engines": [
     {
       "id": "vllm",
@@ -13,6 +13,7 @@
       "kv_bytes_per_elem": 2,
       "quant_family": "gpu",
       "notes": "gpu_memory_utilization=0.9 по умолчанию; CUDA graphs, activations и profiling reservation входят в overhead.",
+      "notes_en": "gpu_memory_utilization=0.9 by default; CUDA graphs, activations and profiling reservation are included in overhead.",
       "supports_dspark": true
     },
     {
@@ -26,6 +27,7 @@
       "kv_bytes_per_elem": 2,
       "quant_family": "gguf",
       "notes": "Layer-split между GPU, offload через n_gpu_layers; фиксированный compute buffer.",
+      "notes_en": "Layer-split across GPUs, offload via n_gpu_layers; fixed compute buffer.",
       "supports_dspark": true
     },
     {
@@ -39,6 +41,7 @@
       "kv_bytes_per_elem": 2,
       "quant_family": "gpu",
       "notes": "Text Generation Inference; резервирует память аналогично vLLM.",
+      "notes_en": "Text Generation Inference; reserves memory similarly to vLLM.",
       "supports_dspark": false
     },
     {
@@ -52,7 +55,23 @@
       "kv_bytes_per_elem": 2,
       "quant_family": "gpu",
       "notes": "Paged KV-сервер, RadixAttention; резерв ~10% VRAM.",
+      "notes_en": "Paged KV server, RadixAttention; ~10% VRAM reserve.",
       "supports_dspark": true
+    },
+    {
+      "id": "basalt",
+      "name": "Basalt",
+      "gpu_only": false,
+      "offload_supported": true,
+      "default_util_target": 0.9,
+      "overhead_gb": 1.5,
+      "supports_tp": true,
+      "kv_bytes_per_elem": 2,
+      "quant_family": "nvfp4",
+      "requires_arch": "blackwell",
+      "supports_dspark": true,
+      "notes": "Локальный движок для Blackwell (NVFP4/MXFP4-паки). Гибридное размещение: эксперты MoE, не помещающиеся в VRAM, размещаются в системной RAM; gpu-mode peer/split до 4–8 карт. DSpark/DFlash-драфтеры встроены в пак. Работает только на GPU архитектуры Blackwell.",
+      "notes_en": "Local engine for Blackwell (NVFP4/MXFP4 packs). Hybrid placement: MoE experts that do not fit in VRAM are placed in system RAM; gpu-mode peer/split for up to 4–8 cards. DSpark/DFlash drafters are built into the package. Runs only on Blackwell-architecture GPUs."
     }
   ]
 }

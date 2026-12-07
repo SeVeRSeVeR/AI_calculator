@@ -1,4 +1,5 @@
 import type { Engine, FitReason, FitStatus, Gpu, Model, Profile, Quantization, SpeedEstimate } from '../data/types';
+import { ru, type Dict } from '../i18n/index';
 import {
   computeFullMemory,
   computeOffloadMemory,
@@ -13,6 +14,8 @@ import {
 
 export interface EvaluationInput extends MemoryInput {
   profile: Profile;
+  /** Словарь сообщений; по умолчанию ru. Передаётся из store при смене языка. */
+  dict?: Dict;
 }
 
 export interface ModelEvaluation {
@@ -139,7 +142,7 @@ export function evaluateModel(input: EvaluationInput): ModelEvaluation {
     draftWeightsGb,
     dsparkSpeedup: speed.dsparkSpeedup,
     dsparkRequested: Boolean(input.useDSpark),
-    dsparkWarning: dsparkWarning(input.engine, input.useDSpark, input.draftModel),
+    dsparkWarning: dsparkWarning(input.engine, input.useDSpark, input.draftModel, input.dict ?? ru),
   };
 }
 
@@ -163,7 +166,11 @@ export function evaluateCatalog(
     });
 }
 
-export function multiGpuAdvice(gpus: Gpu[], engine: Engine): {
+export function multiGpuAdvice(
+  gpus: Gpu[],
+  engine: Engine,
+  dict: Dict = ru,
+): {
   interconnect: 'nvlink' | 'pcie' | 'infinity_fabric' | 'unified';
   warning: string | null;
   recommendation: string | null;
@@ -182,7 +189,9 @@ export function multiGpuAdvice(gpus: Gpu[], engine: Engine): {
     return {
       interconnect,
       warning: null,
-      recommendation: `Интерконнект ${interconnect === 'nvlink' ? 'NVLink' : 'Infinity Fabric'} позволяет использовать TP с меньшими потерями.`,
+      recommendation: dict.calc.adviceHighSpeedInterconnect(
+        interconnect === 'nvlink' ? 'NVLink' : 'Infinity Fabric',
+      ),
     };
   }
 
@@ -190,17 +199,15 @@ export function multiGpuAdvice(gpus: Gpu[], engine: Engine): {
     return {
       interconnect,
       warning: null,
-      recommendation: 'Unified memory: отдельный tensor parallelism не нужен, память общая.',
+      recommendation: dict.calc.adviceUnified,
     };
   }
 
   return {
     interconnect,
-    warning:
-      'TP через PCIe без NVLink теряет 60–70% агрегатной пропускной способности на all-reduce. Оценка tok/s уже учитывает этот штраф.',
-    recommendation:
-      engine.supports_tp
-        ? 'Для моделей, которые целиком помещаются на одну карту, TP не нужен. Если нужен мульти-GPU, рассмотрите llama.cpp layer-split или NVLink-платформу.'
-        : 'llama.cpp использует layer-split: веса делятся по слоям, all-reduce не требуется. Это предпочтительнее vLLM TP на PCIe.',
+    warning: dict.calc.advicePcieWarning,
+    recommendation: engine.supports_tp
+      ? dict.calc.advicePcieForTp
+      : dict.calc.advicePcieForLayerSplit,
   };
 }

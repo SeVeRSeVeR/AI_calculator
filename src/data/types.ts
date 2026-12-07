@@ -1,6 +1,18 @@
 export type GpuClass = 'consumer' | 'prosumer' | 'datacenter';
 export type Interconnect = 'pcie' | 'nvlink' | 'infinity_fabric' | 'unified';
 export type BandwidthSource = 'official' | 'third_party' | 'computed';
+/** Архитектура GPU — нужна для проверки требований движков (например, basalt → blackwell). */
+export type GpuArch =
+  | 'ampere'
+  | 'ada'
+  | 'hopper'
+  | 'blackwell'
+  | 'rdna3'
+  | 'rdna4'
+  | 'cdna3'
+  | 'cdna4'
+  | 'apple_silicon'
+  | 'battlemage';
 
 export interface Gpu {
   id: string;
@@ -16,6 +28,7 @@ export interface Gpu {
   fp8_tensor_cores: boolean;
   class: GpuClass;
   release_year: number;
+  arch?: GpuArch;
   unified_memory: boolean;
   rocm_support: boolean;
   xpu_support?: boolean;
@@ -49,11 +62,13 @@ export interface Model {
 export interface Quantization {
   id: string;
   name: string;
-  family: 'gpu' | 'gguf';
+  family: 'gpu' | 'gguf' | 'nvfp4';
   bits: number;
   bytes_per_param: number;
   kv_bytes_per_elem: number;
   description: string;
+  /** Английский вариант description (i18n данных). */
+  description_en?: string;
 }
 
 export interface Engine {
@@ -65,9 +80,12 @@ export interface Engine {
   overhead_gb: number;
   supports_tp: boolean;
   kv_bytes_per_elem: number;
-  quant_family: 'gpu' | 'gguf';
+  quant_family: 'gpu' | 'gguf' | 'nvfp4';
   supports_dspark: boolean;
+  requires_arch?: GpuArch;
   notes: string;
+  /** Английский вариант notes (i18n данных). */
+  notes_en?: string;
 }
 
 export interface Cpu {

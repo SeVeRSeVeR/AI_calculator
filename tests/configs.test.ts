@@ -45,13 +45,13 @@ describe('режим B: три конфигурации', () => {
     expect(result.recommendations.some((item) => item.kind === 'quant')).toBe(true);
   });
 
-  it('8. MAX не требуется, когда каталог исчерпан: гигантская MoE, 4K, 1000 пользователей', () => {
+  it('8. MAX не требуется, когда каталог исчерпан: гигантская MoE, 4K, 1300 пользователей', () => {
     const result = buildConfigurations({
       catalog,
       model: model('deepseek-v4-pro'),
       quant: quant('q4_k_m'),
       contextTokens: 4096,
-      users: 1000,
+      users: 1300,
       targetToks: 15,
       profile: 'batch',
     });
@@ -64,6 +64,43 @@ describe('режим B: три конфигурации', () => {
     if (result.min) {
       expect(result.optimal!.platform.ramGb).toBeGreaterThanOrEqual(result.min.platform.ramGb);
       expect(result.optimal!.physicalVramGb).toBeGreaterThanOrEqual(result.min.physicalVramGb);
+    }
+  });
+
+  it('8b. Новые 288-ГБ карты (MI350X/B300) дают MAX крупнее OPTIMAL', () => {
+    const result = buildConfigurations({
+      catalog,
+      model: model('deepseek-v4-pro'),
+      quant: quant('q4_k_m'),
+      contextTokens: 4096,
+      users: 1000,
+      targetToks: 15,
+      profile: 'batch',
+    });
+    expect(result.status).toBe('OK');
+    expect(result.optimal).not.toBeNull();
+    expect(result.max).not.toBeNull();
+    expect(result.maxEqualsOptimal).toBe(false);
+    expect(result.max!.physicalVramGb).toBeGreaterThanOrEqual(result.optimal!.physicalVramGb);
+    expect(result.max!.maxParallel).toBeGreaterThanOrEqual(result.optimal!.maxParallel);
+    expect(['mi350x', 'b300_sxm']).toContain(result.max!.gpu.id);
+  });
+
+  it('9. Basalt (nvfp4): все конфигурации Mode B только на Blackwell-картах', () => {
+    const result = buildConfigurations({
+      catalog,
+      model: model('qwen4_35b_a3b'),
+      quant: quant('nvfp4'),
+      contextTokens: 8192,
+      users: 4,
+      targetToks: 15,
+      profile: 'chat',
+    });
+    expect(result.status).toBe('OK');
+    expect(result.engine.id).toBe('basalt');
+    for (const config of [result.min, result.optimal, result.max]) {
+      if (!config) continue;
+      expect(config.gpu.arch, `GPU ${config.gpu.id} должна быть Blackwell`).toBe('blackwell');
     }
   });
 });

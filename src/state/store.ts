@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import type { Catalog, FitStatus, Model, Profile } from '../data/types';
+import type { Catalog, FitStatus, Model } from '../data/types';
 import { evaluateCatalog, type ModelEvaluation } from '../calc/fit';
 import { buildConfigurations, type ModeBResult } from '../calc/configs';
 import { defaultQuantForEngine, loadCatalog, quantizationsForEngine } from '../data/loader';
-import { ru } from '../i18n/ru';
+import { dictionaries, detectLocale, type Locale } from '../i18n/index';
 import {
   DEFAULT_MODE_A,
   DEFAULT_MODE_B,
@@ -14,8 +14,10 @@ import {
 import { mergeSeed } from './seed';
 import {
   clearStoredState,
+  persistLang,
   persistState,
   readSeed,
+  readStoredLang,
   shareUrl,
   type Seed,
 } from './query';
@@ -38,8 +40,10 @@ interface AppState {
   notice: string | null;
   seed: Seed | null;
   hydrated: boolean;
+  locale: Locale;
   load: () => Promise<void>;
   setMode: (mode: Mode) => void;
+  setLocale: (locale: Locale) => void;
   setA: (patch: Partial<ModeAForm>) => void;
   setB: (patch: Partial<ModeBForm>) => void;
   setAdvanced: (open: boolean) => void;
@@ -53,6 +57,20 @@ interface AppState {
 }
 
 const initialSeed = typeof window === 'undefined' ? null : readSeed();
+
+/** Приоритет языка: ?lang= > localStorage > автоопределение браузера > ru (SSR/тесты). */
+function initialLocale(seed: Seed | null): Locale {
+  if (typeof window === 'undefined') return 'ru';
+  if (seed?.lang) return seed.lang;
+  return readStoredLang() ?? detectLocale();
+}
+
+function applyDocumentLocale(locale: Locale): void {
+  if (typeof document === 'undefined') return;
+  const t = dictionaries[locale];
+  document.documentElement.lang = locale;
+  document.title = `${t.appTitle} — ${t.appSubtitle}${t.subtitleSuffix}`;
+}
 
 export const useAppStore = create<AppState>((set, get) => ({
   status: 'idle',
@@ -69,6 +87,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   notice: null,
   seed: initialSeed,
   hydrated: false,
+  locale: initialLocale(initialSeed),
 
   load: async () => {
     if (get().status === 'loading' || get().status === 'ready') return;
@@ -76,20 +95,21 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const catalog = await loadCatalog();
       const merged = mergeSeed(catalog, get().seed);
+      const dict = dictionaries[get().locale];
       set({
         catalog,
         status: 'ready',
         ...merged,
-        notice: merged.ignored ? ru.states.linkParamsIgnored : null,
+        notice: merged.ignored ? dict.states.linkParamsIgnored : null,
         hydrated: true,
         attempted: get().seed?.fromQuery ?? false,
       });
       if (merged.mode === 'a') {
-        const valid = validateModeA(merged.a, catalog).valid;
+        const valid = validateModeA(merged.a, catalog, dict).valid;
         if (valid) get().calculate();
       } else {
         const model = catalog.models.find((item) => item.id === merged.b.modelId);
-        const valid = validateModeB(merged.b, catalog, model).valid;
+        const valid = validateModeB(merged.b, catalog, model, dict).valid;
         if (valid) get().calculate();
       }
     } catch (error) {
@@ -102,6 +122,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setMode: (mode) => set({ mode, selectedModelId: null }),
+
+  setLocale: (locale) => {
+    if (get().locale === locale) return;
+    set({ locale });
+    persistLang(locale);
+    applyDocumentLocale(locale);
+    // Уведомление о нераспознанных параметрах переносим на новый язык.
+    if (get().notice) set({ notice: dictionaries[locale].states.linkParamsIgnored });
+    // Пересчитываем результаты, чтобы сообщения стали на новом языке.
+    const state = get();
+    if (state.catalog && (state.resultA || state.resultB || state.attempted)) {
+      state.calculate();
+    }
+  },
 
   setA: (patch) => {
     const state = get();
@@ -123,10 +157,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSelectedModel: (id) => set({ selectedModelId: id }),
 
   calculate: () => {
-    const { a, b, catalog, mode } = get();
+    const { a, b, catalog, mode, locale } = get();
     if (!catalog) return;
+    const dict = dictionaries[locale];
     if (mode === 'a') {
-      const validation = validateModeA(a, catalog);
+      const validation = validateModeA(a, catalog, dict);
       if (!validation.valid) {
         set({ attempted: true, resultA: null, selectedModelId: null });
         return;
@@ -145,13 +180,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         utilTarget: a.utilTarget === '' ? undefined : Number(a.utilTarget),
         profile: a.profile,
         useDSpark: a.useDSpark,
+        dict,
       });
       set({ attempted: true, resultA: result, selectedModelId: null, mode: 'a' });
       return;
     }
 
     const model = catalog.models.find((item) => item.id === b.modelId);
-    const validation = validateModeB(b, catalog, model);
+    const validation = validateModeB(b, catalog, model, dict);
     if (!validation.valid || !model) {
       set({ attempted: true, resultB: null, mode: 'b' });
       return;
@@ -167,6 +203,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       targetToks: Number(b.targetToks),
       profile: b.profile,
       useDSpark: b.useDSpark,
+      dict,
     });
     set({ attempted: true, resultB: result, mode: 'b' });
   },
@@ -230,10 +267,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   dismissNotice: () => set({ notice: null }),
 
-  getShareUrl: () => shareUrl(get().mode, get().a, get().b),
+  getShareUrl: () => shareUrl(get().mode, get().a, get().b, get().locale),
 }));
 
 if (typeof window !== 'undefined') {
+  applyDocumentLocale(useAppStore.getState().locale);
   useAppStore.subscribe((state, previous) => {
     if (state.status !== 'ready') return;
     if (state.a !== previous.a || state.b !== previous.b || state.mode !== previous.mode) {
@@ -254,8 +292,4 @@ export function countByStatus(result: ModelEvaluation[] | null, status: FitStatu
 
 export function currentModel(catalog: Catalog | null, id: string): Model | undefined {
   return catalog?.models.find((model) => model.id === id);
-}
-
-export function profileLabel(profile: Profile): string {
-  return { chat: 'Чат', rag: 'RAG', code: 'Код', batch: 'Batch' }[profile];
 }

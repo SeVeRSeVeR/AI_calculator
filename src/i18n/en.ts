@@ -1,0 +1,402 @@
+import type { Dict } from './types';
+
+export const en: Dict = {
+  appTitle: 'LLM Server Calculator',
+  appSubtitle: 'Hardware selection for local LLM inference',
+  subtitleSuffix: ' · VRAM, KV cache, speed, platform',
+  locale: {
+    label: 'Interface language',
+    ru: 'RU',
+    en: 'EN',
+  },
+  help: {
+    label: 'Help',
+    aria: 'Open help: guides, glossary, FAQ',
+  },
+  modes: {
+    a: 'From hardware to model',
+    b: 'From model to hardware',
+    aKicker: 'Mode A',
+    bKicker: 'Mode B',
+    tabsAria: 'Calculation mode',
+  },
+  actions: {
+    calculate: 'Calculate',
+    reset: 'Reset all',
+    copyLink: 'Copy link',
+    retry: 'Retry',
+    lowerQuant: 'Lower quantization',
+    lessContext: 'Reduce context',
+    addGpu: 'Add GPU',
+    details: 'Details',
+    select: 'Select',
+    collapse: 'Collapse',
+    expand: 'Expand',
+    confirmReset: 'Reset all parameters, saved state and the query link?',
+    toastReset: 'State reset',
+    skipLink: 'Skip to content',
+    closeNotice: 'Close notification',
+  },
+  labels: {
+    gpu: 'GPU',
+    gpuCount: 'GPU count',
+    context: 'Context window, tokens',
+    users: 'Concurrent users',
+    profile: 'Workload profile',
+    quant: 'Quantization',
+    engine: 'Engine',
+    utilTarget: 'Target VRAM utilization',
+    targetToks: 'Target tok/s per user',
+    model: 'Model',
+    advanced: 'Advanced parameters',
+    vram: 'VRAM',
+    weights: 'Weights',
+    kv: 'KV cache',
+    overhead: 'Reserve',
+    offload: 'In RAM',
+    maxParallel: 'Max parallel',
+    speed: 'Speed',
+    cpu: 'CPU',
+    ram: 'RAM',
+    nvme: 'NVMe',
+    psu: 'PSU',
+    cooling: 'Cooling',
+  },
+  profiles: {
+    chat: 'Chat',
+    rag: 'RAG / long context',
+    code: 'Code / agents',
+    batch: 'Batch processing',
+  },
+  placeholders: {
+    gpu: 'Select a GPU',
+    model: 'Select a model',
+    targetNotSet: 'not set',
+  },
+  optgroups: {
+    consumer: 'Consumer',
+    workstation: 'Workstation / prosumer',
+    datacenter: 'Datacenter',
+    dense: 'Dense',
+    moe: 'MoE',
+    gpuServer: 'GPU server (vLLM/SGLang/TGI)',
+    gguf: 'GGUF (llama.cpp)',
+    nvfp4: 'NVFP4/MXFP4 (Basalt)',
+  },
+  units: {
+    gb: 'GB',
+    tb: 'TB',
+    gbS: 'GB/s',
+    w: 'W',
+    cores: 'cores',
+    lanes: 'lanes',
+    tokens: 'tokens',
+  },
+  hints: {
+    gpuCatalog: 'VRAM, bandwidth and TDP come from the catalog.',
+    gpuCount: '1–8, identical cards',
+    profile: 'Affects the target tok/s and batching efficiency.',
+    context: '512–1,048,576; the KV cache grows linearly',
+    users: '1–10,000',
+    contextQuickAria: 'Quick context selection',
+    dsparkA:
+      'A draft model is picked for each target model. Speedup: 1.5× for vLLM/SGLang/Basalt, 1.3× for llama.cpp; TGI does not support DSpark. Basalt includes drafters (DFlash/MTP) in the package.',
+    dsparkB:
+      'A draft model will be found for the selected model. Speedup: 1.5× for vLLM/SGLang/Basalt, 1.3× for llama.cpp. The draft model counts toward VRAM and MIN/OPTIMAL/MAX selection.',
+    utilDefault: (target: number, engine: string) => `Default ${target} for ${engine}`,
+    targetOptional: (toks: number) => `Optional; defaults to the profile value: ${toks} tok/s`,
+    targetSet: 'Used for model markers and the target line on the chart',
+    targetB: 'Default 15 tok/s; OPTIMAL must guarantee this rate.',
+    modelMoE: 'For MoE, memory is counted by total parameters, speed — by active parameters.',
+    modelMax: (max: number) => `Model maximum: ${max.toLocaleString('en-US')}`,
+    modelPickFirst: 'Select a model first',
+    engineAutoOffload: (engine: string) => `Engine is selected automatically: ${engine}. Offload is available.`,
+    engineAutoNoOffload: (engine: string) => `Engine is selected automatically: ${engine}. No offload.`,
+    profileRecommended: (toks: number) => `Recommended rate: ${toks} tok/s.`,
+    modeASubtitle: 'Set up the server and workload — the calculator checks every model in the catalog.',
+    modeBSubtitle: 'Pick a model — get three configurations with numeric criteria.',
+    pressCalculate: (calculate: string) => `Press “${calculate}” — we will show which fields to fill in.`,
+    modeAIntro:
+      'All catalog models will be checked: dense and MoE, including offload via llama.cpp and Basalt.',
+    modeBIntro:
+      'MIN allows up to 40% offload, OPTIMAL — 100% in VRAM with a 15–30% margin, MAX — ×1.5 VRAM growth.',
+  },
+  dspark: {
+    label: 'DSpark — speculative decoding',
+    applied: (percent: string, draftGb: string) => `DSpark: +${percent}% speed (draft model ${draftGb})`,
+    notApplied: 'DSpark not applied.',
+    enabled: 'enabled',
+  },
+  offload: {
+    modelWarning: (percent: string, weightsGb: string, drop: string) =>
+      `${percent} of weights (${weightsGb}) in RAM. Expected speed drop ~${drop}×.`,
+    configWarning: (percent: string, drop: string) =>
+      `${percent} of weights in RAM, expected speed drop ~${drop}×. RAM and CPU are sized for offload.`,
+  },
+  tight: {
+    warning: (percent: string) =>
+      `VRAM margin ${percent} — below 15%. Growing the context or user count will cause OOM.`,
+  },
+  kvPool: {
+    warning: (pool: number, users: number) =>
+      `The KV pool serves ${pool} of ${users} concurrent users.`,
+  },
+  arch: {
+    title: (engine: string, arch: string) => `${engine} requires a ${arch} GPU`,
+    body: (actual: string, required: string) =>
+      `A ${actual} card is selected — this engine cannot run on it. The numbers below are for comparison only, but the configuration is not implementable: pick a ${required} card or a different engine.`,
+  },
+  statusFilter: {
+    all: 'All',
+    FITS_FULL: 'Fully in VRAM',
+    FITS_TIGHT: 'No margin',
+    FITS_WITH_RAM: 'Offload in RAM',
+    aria: 'Filter by placement status',
+  },
+  sort: {
+    label: 'Sort',
+    status: 'By status (default)',
+    sizeDesc: 'Size: largest first',
+    sizeAsc: 'Size: smallest first',
+    speed: 'Speed: fastest first',
+    name: 'Alphabetical',
+  },
+  statusLabel: {
+    FITS_FULL: 'Fully in VRAM',
+    FITS_TIGHT: 'Fits without margin',
+    FITS_WITH_RAM: 'Needs RAM offload',
+    NO_FIT: 'Does not fit',
+  },
+  statusShort: {
+    FITS_FULL: 'fully in VRAM',
+    FITS_TIGHT: 'no margin',
+    FITS_WITH_RAM: 'offload in RAM',
+    NO_FIT: 'does not fit',
+  },
+  statusBadge: {
+    full: (count: number) => `${count} full`,
+    tight: (count: number) => `${count} tight`,
+    offload: (count: number) => `${count} offload`,
+    noFit: (count: number) => `${count} no fit`,
+  },
+  noFitReasons: {
+    OFFLOAD_TOO_LARGE: 'more than 50% of weights would need offloading',
+    KV_POOL_EXHAUSTED: 'no room for the KV cache',
+    DSPARK_DRAFT_DOES_NOT_FIT: 'DSpark draft model does not fit',
+    PER_GPU_OVERFLOW: 'overflow on a single GPU',
+    OFFLOAD_UNSUPPORTED: 'engine without offload',
+    KV_DOES_NOT_FIT: 'KV cache does not fit',
+  },
+  reasons: {
+    KV_POOL_EXHAUSTED: 'Weights and service buffers leave no room for the KV cache.',
+    PER_GPU_OVERFLOW:
+      'A single card needs more memory than available: TP does not help due to activation and context replication.',
+    OFFLOAD_TOO_LARGE: 'Placing this model would require offloading more than 50% of weights — that is no longer a workable mode.',
+    OFFLOAD_UNSUPPORTED: 'The engine does not support offload. Use llama.cpp or a card with more VRAM.',
+    KV_DOES_NOT_FIT: 'The KV cache for the given context and user count does not fit.',
+    DSPARK_DRAFT_DOES_NOT_FIT:
+      'The DSpark draft model does not fit even with RAM offload. Disable DSpark or reduce the context.',
+  },
+  results: {
+    eyebrow: 'Result',
+    aTitle: 'Models for your hardware',
+    bTitle: 'Three configurations',
+    viewAria: 'Results display format',
+    cards: 'Cards',
+    chart: 'Chart',
+    modelsFit: (fits: number, total: number) => `${fits} of ${total} models fit`,
+    vramBudget: 'VRAM budget',
+    physical: 'Physical',
+    interconnect: 'Interconnect',
+    emptyTry: 'Try one of the options — parameters are recalculated automatically.',
+    nudgeLowerQuantOn: 'Lower the quantization within the engine family',
+    nudgeLowerQuantOff: 'Already the lowest quantization for this engine',
+    nudgeLessContextOn: 'Halve the context',
+    nudgeLessContextOff: 'Context is already minimal (512 tokens)',
+    nudgeMoreGpuOn: 'Add one card of the same type',
+    nudgeMoreGpuOff: 'Maximum reached — 8 GPUs',
+    filterEmpty: 'No models in this filter — pick another status.',
+    noFitTitle: (count: number) => `Do not fit: ${count}`,
+    introTitle: 'Nothing calculated yet',
+    summaryLine: (count: number, gpuName: string, quantName: string, ctx: string) =>
+      `${count} × ${gpuName} · ${quantName} · ${ctx} tokens`,
+    impossibleNote:
+      'The KV cache cannot be offloaded to RAM without losing the point of the configuration, and weights under offload are limited to 40–50%.',
+    pcieNoNvlink: 'PCIe without NVLink',
+    readyToCalculate: 'ready to calculate',
+    whatToChange: 'What can be changed',
+    minExistsButNotOptimal: (count: number, gpuName: string) =>
+      `A minimum configuration exists (${count} × ${gpuName}), but an optimal one with everything in VRAM does not.`,
+    configsCount: (maxNote: string) => `configurations${maxNote}`,
+    maxNotNeeded: 'MAX not needed',
+    maxEqualsOptimalNote:
+      'The optimal configuration already covers growth: the catalog has no larger compatible build, or double parallelism is achieved on the same one.',
+    target: 'Target',
+    context: 'Context',
+    users: 'Users',
+  },
+  modelCard: {
+    dense: 'dense',
+    totalVram: 'Total VRAM',
+    fromCards: (percent: string) => `${percent} of cards`,
+    layers: (count: number) => `${count} layers`,
+    contextUpTo: (ctx: string) => `context up to ${ctx}`,
+    licenseOk: 'commercial use allowed',
+    licenseLimited: 'commercial use restricted',
+    configJson: 'config.json on Hugging Face',
+    sideLabel: 'Not part of platform selection',
+    platformShown: 'Platform shown',
+    platformPick: 'Select platform',
+    weightsInVram: 'Weights in VRAM',
+    kvAt: (ctx: string) => `KV @ ${ctx}`,
+    speedPerSeq: 'Speed / seq',
+    total: 'Total',
+  },
+  configCard: {
+    titles: {
+      MIN: 'Minimum',
+      OPTIMAL: 'Optimal',
+      MAX: 'Maximum',
+    },
+    subtitles: {
+      MIN: 'Lowest total VRAM; offload of up to 40% of weights is allowed.',
+      OPTIMAL: '100% of weights and the full KV pool in VRAM, 15–30% margin, all users served.',
+      MAX: 'Growth headroom: ×1.5 VRAM and ×2 parallelism relative to optimal.',
+    },
+    collapsedTitle: 'Optimal — MAX not needed',
+    collapsedSubtitle: 'The optimal configuration already covers double load growth.',
+    physically: 'physical',
+    available: 'available',
+    used: 'used',
+    spareVram: 'VRAM margin',
+    batchEfficiency: 'Batch efficiency',
+    warningsAria: 'Configuration warnings',
+    priceNote: 'Price includes GPU and CPU only.',
+  },
+  platform: {
+    title: 'Recommended platform',
+    pcieLabel: 'PCIe / cores',
+    lanesCores: (lanes: number, cores: number) => `${lanes} lanes · at least ${cores} cores`,
+    coresWatts: (cores: number, lanes: number, watts: number) => `${cores} cores · ${lanes} PCIe lanes · ${watts} W`,
+    warningsAria: 'Platform warnings',
+  },
+  chart: {
+    summary: (models: number, above: number, target: number, max: string) =>
+      `Speed chart: ${models} models, ${above} of them reach the ${target} tok/s per user target. Maximum ${max} tok/s.`,
+    caption: 'Decode speed per user, tok/s. Color — placement status; dashed line — target rate.',
+    target: (target: number) => `Target: ${target} tok/s`,
+    rowTitle: (name: string, perUser: string, status: string, total: string) =>
+      `${name}: ${perUser} tok/s per user (${status}); total ${total} tok/s`,
+  },
+  vramBar: {
+    aria: (parts: string) => `VRAM distribution: ${parts}`,
+    overflow: (value: string) => `overflow by ${value}`,
+    free: (value: string) => `${value} free`,
+    segmentTitle: (label: string, value: string) => `${label}: ${value}`,
+    overflowTitle: (value: string) => `Overflow: ${value} over budget`,
+    overflowLegend: (value: string) => `Overflow: ${value}`,
+    freeLegend: (value: string) => `Free: ${value}`,
+    cardTitle: (index: number, used: string, budget: string) => `Card ${index}: ${used} of ${budget}`,
+    perGpuNote: (count: number, gpuName: string, used: string, budget: string) =>
+      `${count} × ${gpuName}: ${used} footprint per card out of ${budget} available.`,
+  },
+  formErrors: {
+    title: 'Not enough data to calculate:',
+  },
+  app: {
+    errorHint:
+      'Check that the data/*.v1.json files are available at the relative path. The button below retries the load.',
+    catalogVersion: (version: string) => `Catalog v${version}`,
+    formulasVersion: (version: string) => `Formulas calc v${version}`,
+    build: (date: string) => `Build ${date}`,
+    collectedAt: (date: string) => `Catalog collected: ${date}`,
+    docsAria: 'Documentation',
+    repo: 'Repository',
+  },
+  validation: {
+    required: 'Fill in the field',
+    integer: 'Enter an integer',
+    gpuRequired: 'Select a GPU',
+    gpuCount: 'GPU count — integer from 1 to 8',
+    contextRange: 'Context — integer from 1 to 1,048,576 tokens',
+    contextSmall: 'Context below 512 tokens is unrealistic for chat',
+    usersRange: 'Users — integer from 1 to 10,000',
+    usersLarge: 'More than 1,000 concurrent users — double-check the load assumption',
+    targetRange: 'Target tok/s — integer from 1 to 1,000',
+    utilRange: 'VRAM utilization — from 0.80 to 0.95',
+    modelRequired: 'Select a model',
+    modelDraft: 'A DSpark draft model cannot be selected as the target',
+    contextOverMax: (max: number) => `Context exceeds the model maximum — ${max.toLocaleString('en-US')} tokens`,
+    quantRequired: 'Select a quantization',
+    engineRequired: 'Select an engine',
+  },
+  states: {
+    catalogLoading: 'Loading the catalog…',
+    catalogError: 'Failed to load the catalog',
+    noResults: 'No model from the catalog fits the given parameters',
+    impossible: 'Configuration is impossible',
+    emptyA: 'Select a GPU and workload parameters to see which models fit in VRAM.',
+    emptyB: 'Select a model and workload parameters to get minimum, optimal and maximum configurations.',
+    linkParamsIgnored: 'Some link parameters were not recognized',
+    copied: 'Link copied',
+    copyFailed: 'Failed to copy the link',
+  },
+  calc: {
+    dsparkUnsupported: (engine: string) =>
+      `DSpark is not supported by ${engine}: speedup not applied, draft model not counted.`,
+    dsparkNoDraft: 'DSpark is enabled, but there is no draft model for the selected model: speedup not applied.',
+    adviceHighSpeedInterconnect: (kind: string) =>
+      `The ${kind} interconnect allows TP with smaller losses.`,
+    adviceUnified: 'Unified memory: separate tensor parallelism is not needed, memory is shared.',
+    advicePcieWarning:
+      'TP over PCIe without NVLink loses 60–70% of aggregate bandwidth on all-reduce. The tok/s estimate already accounts for this penalty.',
+    advicePcieForTp:
+      'For models that fit entirely on one card, TP is not needed. If multi-GPU is required, consider llama.cpp layer-split or an NVLink platform.',
+    advicePcieForLayerSplit:
+      'llama.cpp uses layer-split: weights are divided by layers, no all-reduce required. This is preferable to vLLM TP on PCIe.',
+    maxVramFallback: 'The catalog cannot grow VRAM by 1.5× — the largest available configuration was selected.',
+    maxLooseFallback: 'MAX could not be selected under strict criteria; the largest compatible configuration is shown.',
+    minOffloadWarning: (percent: number, drop: number) =>
+      `MIN: ${percent}% of weights in RAM, expected speed drop ~${drop}×.`,
+    impossibleReason: (users: number, context: number, quantName: string) =>
+      `The model does not fit entirely in VRAM with ${users} users, context ${context.toLocaleString(
+        'en-US',
+      )} and quantization ${quantName}.`,
+    recContextLabel: (context: number) =>
+      `Reduce context to ${Math.max(512, Math.floor(context / 2)).toLocaleString('en-US')}`,
+    recContextDescription: 'The KV cache grows linearly with context and user count.',
+    recQuantLabel: (name: string) => `Lower quantization to ${name}`,
+    recQuantDescription: 'Fewer bytes per parameter — fewer weights in VRAM.',
+    recModelDescription: (params: number, context: number) =>
+      `${params}B, ${context.toLocaleString('en-US')} tokens of context.`,
+    platform: {
+      noCpu: (lanes: number, cores: number) =>
+        `No CPU in the catalog covers both ${lanes} PCIe lanes and ${cores} cores at once. The one with the most lanes was selected.`,
+      cpuNoteOffload:
+        'With offload, the CPU participates in prefill, tokenization and layer transfer, so requirements are higher.',
+      cpuNoteFull:
+        'The CPU does not affect decode speed with everything in VRAM; it matters for prefill, tokenization and offload.',
+      ramLarge: 'Calculated RAM exceeds 512 GB — a server platform with more channels is required.',
+      ramNoteOffload: (offloadedGb: string) =>
+        `${offloadedGb} GB of weights are offloaded to RAM. Minimum: offloaded weights + 6 GB for the OS and page cache, with a 1.3 factor.`,
+      ramNoteFull: (ramGb: number) =>
+        `With everything in VRAM, ${ramGb} GB is enough: memory is needed for the OS, drivers and page cache, not for model weights.`,
+      unifiedWarning: 'Unified memory: GPU and CPU share one pool — a separate RAM stick does not add to VRAM.',
+      nvmeLarge: 'Storing 5 copies of the model needs more than 32 TB of NVMe — use network storage.',
+      nvmeNote: (weightsGb: string, models: number) =>
+        `Weights ${weightsGb} GB × ${models} models × 1.2 (headroom for quants and checkpoints), but at least 1 TB.`,
+      psuLarge: 'Calculated power > 2000 W: a server PSU or multiple PSUs with balancing is required.',
+      psuNote: (gpuWatts: string, cpuWatts: string) =>
+        `(${gpuWatts} W GPU + ${cpuWatts} W CPU + 150 W) × 1.3, rounded to a standard rating.`,
+      coolingHigh: 'AIO / server liquid cooling',
+      coolingMid: '360 mm AIO or server blowers',
+      coolingLow: 'Air cooling',
+      coolingNoteDatacenter:
+        'SXM/OAM cards are designed for server chassis with high-pressure fans; they do not go into consumer cases.',
+      coolingNoteNormal: (tdp: string) =>
+        `Total GPU TDP ${tdp} W. Account for thermal throttling and case airflow; this is not modeled by the calculator.`,
+    },
+  },
+  disclaimer:
+    'The estimate is approximate (±15%). It does not account for VRAM fragmentation, drivers, thermal throttling or engine version specifics. Verify on real hardware.',
+};

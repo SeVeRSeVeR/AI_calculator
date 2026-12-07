@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { CALC_VERSION } from './calc/core';
-import { ru } from './i18n/ru';
+import { useI18n } from './i18n/useI18n';
 import { useAppStore } from './state/store';
+import { useHelpRoute } from './state/help';
 import { Disclaimer } from './ui/Disclaimer';
+import { HelpView } from './ui/help/HelpView';
 import { ModeA } from './ui/ModeA';
 import { ModeB } from './ui/ModeB';
 
@@ -24,6 +26,10 @@ export function App() {
   const getShareUrl = useAppStore((state) => state.getShareUrl);
   const notice = useAppStore((state) => state.notice);
   const dismissNotice = useAppStore((state) => state.dismissNotice);
+  const locale = useAppStore((state) => state.locale);
+  const setLocale = useAppStore((state) => state.setLocale);
+  const helpRoute = useHelpRoute();
+  const { t } = useI18n();
 
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
@@ -48,7 +54,7 @@ export function App() {
     const url = getShareUrl();
     try {
       await navigator.clipboard.writeText(url);
-      showToast(ru.states.copied);
+      showToast(t.states.copied);
       window.history.replaceState(null, '', url);
     } catch {
       try {
@@ -60,44 +66,72 @@ export function App() {
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        showToast(ru.states.copied);
+        showToast(t.states.copied);
         window.history.replaceState(null, '', url);
       } catch {
-        showToast(ru.states.copyFailed);
+        showToast(t.states.copyFailed);
       }
     }
   };
 
   const reset = () => {
-    if (window.confirm('Сбросить все параметры, сохранённое состояние и query-ссылку?')) {
+    if (window.confirm(t.actions.confirmReset)) {
       resetAll();
-      showToast('Состояние сброшено');
+      showToast(t.actions.toastReset);
     }
   };
 
   return (
     <div className="app">
-      <a className="skip-link" href="#main">К содержимому</a>
+      <a className="skip-link" href="#main">{t.actions.skipLink}</a>
 
       <header className="site-header">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">λ</span>
           <div>
-            <h1>{ru.appTitle}</h1>
-            <p>{ru.appSubtitle} · VRAM, KV-кеш, скорость, платформа</p>
+            <h1>{t.appTitle}</h1>
+            <p>{t.appSubtitle}{t.subtitleSuffix}</p>
           </div>
         </div>
         <div className="header-actions">
+          <div className="locale-switch" role="group" aria-label={t.locale.label}>
+            <button
+              type="button"
+              className={`locale-button${locale === 'ru' ? ' active' : ''}`}
+              aria-pressed={locale === 'ru'}
+              lang="ru"
+              onClick={() => setLocale('ru')}
+            >
+              {t.locale.ru}
+            </button>
+            <button
+              type="button"
+              className={`locale-button${locale === 'en' ? ' active' : ''}`}
+              aria-pressed={locale === 'en'}
+              lang="en"
+              onClick={() => setLocale('en')}
+            >
+              {t.locale.en}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="button button--ghost"
+            aria-label={t.help.aria}
+            onClick={() => helpRoute.navigate()}
+          >
+            {t.help.label}
+          </button>
           <button type="button" className="button button--ghost" onClick={copyLink}>
-            {ru.actions.copyLink}
+            {t.actions.copyLink}
           </button>
           <button type="button" className="button button--ghost" onClick={reset}>
-            {ru.actions.reset}
+            {t.actions.reset}
           </button>
         </div>
       </header>
 
-      <nav className="mode-tabs" aria-label="Режим расчёта" role="tablist">
+      <nav className="mode-tabs" aria-label={t.modes.tabsAria} role="tablist">
         <button
           type="button"
           role="tab"
@@ -107,8 +141,8 @@ export function App() {
           className={`mode-tab${mode === 'a' ? ' active' : ''}`}
           onClick={() => setMode('a')}
         >
-          <span className="mode-tab-kicker">Режим A</span>
-          <span>От железа к модели</span>
+          <span className="mode-tab-kicker">{t.modes.aKicker}</span>
+          <span>{t.modes.a}</span>
         </button>
         <button
           type="button"
@@ -119,8 +153,8 @@ export function App() {
           className={`mode-tab${mode === 'b' ? ' active' : ''}`}
           onClick={() => setMode('b')}
         >
-          <span className="mode-tab-kicker">Режим B</span>
-          <span>От модели к железу</span>
+          <span className="mode-tab-kicker">{t.modes.bKicker}</span>
+          <span>{t.modes.b}</span>
         </button>
       </nav>
 
@@ -128,18 +162,15 @@ export function App() {
         {status === 'loading' || status === 'idle' ? (
           <div className="panel loading-panel" role="status" aria-live="polite">
             <span className="spinner" aria-hidden="true" />
-            <p>{ru.states.catalogLoading}</p>
+            <p>{t.states.catalogLoading}</p>
           </div>
         ) : status === 'error' ? (
           <div className="panel error-panel" role="alert">
-            <h2>{ru.states.catalogError}</h2>
+            <h2>{t.states.catalogError}</h2>
             <p>{error}</p>
-            <p className="muted">
-              Проверьте, что файлы <code>data/*.v1.json</code> доступны по относительному пути. Кнопка ниже
-              повторит загрузку.
-            </p>
+            <p className="muted">{t.app.errorHint}</p>
             <button type="button" className="button button--primary" onClick={() => void load()}>
-              {ru.actions.retry}
+              {t.actions.retry}
             </button>
           </div>
         ) : mode === 'a' ? (
@@ -155,17 +186,17 @@ export function App() {
 
       <footer className="site-footer">
         <div className="footer-meta">
-          <span>Каталог v{catalog?.catalogVersion ?? '—'}</span>
-          <span>Формулы calc v{CALC_VERSION}</span>
-          <span>Сборка {__BUILD_DATE__}</span>
-          <span>Дата сбора каталога: {catalog?.collectedAt ?? '—'}</span>
+          <span>{t.app.catalogVersion(catalog?.catalogVersion ?? '—')}</span>
+          <span>{t.app.formulasVersion(CALC_VERSION)}</span>
+          <span>{t.app.build(__BUILD_DATE__)}</span>
+          <span>{t.app.collectedAt(catalog?.collectedAt ?? '—')}</span>
         </div>
-        <nav className="footer-links" aria-label="Документация">
+        <nav className="footer-links" aria-label={t.app.docsAria}>
           <a href={docHref('README.md')}>README</a>
           <a href={docHref('ASSUMPTIONS.md')}>ASSUMPTIONS</a>
           <a href={docHref('DATA_SOURCES.md')}>DATA_SOURCES</a>
           <a href={docHref('LICENSE')}>MIT License</a>
-          {repo ? <a href={repo}>Репозиторий</a> : null}
+          {repo ? <a href={repo}>{t.app.repo}</a> : null}
         </nav>
         <Disclaimer />
       </footer>
@@ -174,16 +205,18 @@ export function App() {
         {notice ? (
           <div className="toast toast--warn">
             <span>{notice}</span>
-            <button type="button" aria-label="Закрыть уведомление" onClick={dismissNotice}>×</button>
+            <button type="button" aria-label={t.actions.closeNotice} onClick={dismissNotice}>×</button>
           </div>
         ) : null}
         {toast ? (
           <div className="toast">
             <span>{toast}</span>
-            <button type="button" aria-label="Закрыть уведомление" onClick={() => setToast(null)}>×</button>
+            <button type="button" aria-label={t.actions.closeNotice} onClick={() => setToast(null)}>×</button>
           </div>
         ) : null}
       </div>
+
+      {helpRoute.open ? <HelpView /> : null}
     </div>
   );
 }

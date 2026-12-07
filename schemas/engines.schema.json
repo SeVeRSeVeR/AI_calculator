@@ -9,7 +9,7 @@
     "collected_at": { "type": "string", "format": "date" },
     "engines": {
       "type": "array",
-      "minItems": 4,
+      "minItems": 5,
       "items": {
         "type": "object",
         "required": [
@@ -25,9 +25,17 @@
           "overhead_gb": { "type": "number", "minimum": 0 },
           "supports_tp": { "type": "boolean" },
           "kv_bytes_per_elem": { "type": "number", "exclusiveMinimum": 0 },
-          "quant_family": { "enum": ["gpu", "gguf"] },
+          "quant_family": { "enum": ["gpu", "gguf", "nvfp4"] },
           "supports_dspark": { "type": "boolean" },
-          "notes": { "type": "string" }
+          "requires_arch": {
+            "enum": [
+              "ampere", "ada", "hopper", "blackwell",
+              "rdna3", "rdna4", "cdna3", "cdna4",
+              "apple_silicon", "battlemage"
+            ]
+          },
+          "notes": { "type": "string" },
+          "notes_en": { "type": "string" }
         }
       }
     }

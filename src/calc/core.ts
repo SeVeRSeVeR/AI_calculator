@@ -1,4 +1,5 @@
 import type { Engine, Gpu, Interconnect, Model, Profile, Quantization, SpeedEstimate } from '../data/types';
+import { ru, type Dict } from '../i18n/index';
 
 /**
  * Вычислительное ядро. Все функции чистые: никакого DOM, fetch и глобального состояния.
@@ -22,11 +23,12 @@ export const DSPARK_SPEEDUP_LLAMA_CPP = 1.3;
 export const DSPARK_SPEEDUP_DEFAULT = 1.5;
 
 // ASSUMPTION: профили нагрузки влияют на целевой tok/s и на эффективность батчинга.
-export const PROFILE_SETTINGS: Record<Profile, { targetToks: number; batchMultiplier: number; label: string }> = {
-  chat: { targetToks: 15, batchMultiplier: 1.0, label: 'Чат' },
-  rag: { targetToks: 25, batchMultiplier: 0.95, label: 'RAG / длинный контекст' },
-  code: { targetToks: 20, batchMultiplier: 0.9, label: 'Код / агенты' },
-  batch: { targetToks: 40, batchMultiplier: 1.05, label: 'Пакетная обработка' },
+// Названия профилей — в словарях i18n (profiles.*).
+export const PROFILE_SETTINGS: Record<Profile, { targetToks: number; batchMultiplier: number }> = {
+  chat: { targetToks: 15, batchMultiplier: 1.0 },
+  rag: { targetToks: 25, batchMultiplier: 0.95 },
+  code: { targetToks: 20, batchMultiplier: 0.9 },
+  batch: { targetToks: 40, batchMultiplier: 1.05 },
 };
 
 export const clamp = (value: number, min: number, max: number): number =>
@@ -95,13 +97,14 @@ export function dsparkWarning(
   engine: Engine,
   useDSpark: boolean | undefined,
   draftModel: Model | null | undefined,
+  dict: Dict = ru,
 ): string | null {
   if (!useDSpark) return null;
   if (!engine.supports_dspark) {
-    return `DSpark не поддерживается движком ${engine.name}: ускорение не применено, draft-модель не учитывается.`;
+    return dict.calc.dsparkUnsupported(engine.name);
   }
   if (!draftModel) {
-    return 'DSpark включён, но для выбранной модели нет draft-модели: ускорение не применено.';
+    return dict.calc.dsparkNoDraft;
   }
   return null;
 }

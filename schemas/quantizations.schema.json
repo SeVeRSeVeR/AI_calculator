@@ -9,18 +9,19 @@
     "collected_at": { "type": "string", "format": "date" },
     "quantizations": {
       "type": "array",
-      "minItems": 10,
+      "minItems": 13,
       "items": {
         "type": "object",
         "required": ["id", "name", "family", "bits", "bytes_per_param", "kv_bytes_per_elem", "description"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
           "name": { "type": "string" },
-          "family": { "enum": ["gpu", "gguf"] },
+          "family": { "enum": ["gpu", "gguf", "nvfp4"] },
           "bits": { "type": "integer", "minimum": 2, "maximum": 32 },
           "bytes_per_param": { "type": "number", "exclusiveMinimum": 0 },
           "kv_bytes_per_elem": { "type": "number", "exclusiveMinimum": 0 },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "description_en": { "type": "string" }
         }
       }
     }

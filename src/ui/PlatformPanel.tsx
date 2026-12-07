@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/useI18n';
 import type { PlatformRecommendation } from '../calc/platform';
 import { gb, num, nvme } from './format';
 
@@ -8,55 +9,56 @@ export function PlatformPanel({
   platform: PlatformRecommendation;
   compact?: boolean;
 }) {
+  const { locale, t } = useI18n();
   return (
-    <section className={compact ? 'platform platform--compact' : 'platform'} aria-label="Рекомендуемая платформа">
-      <h3>Рекомендуемая платформа</h3>
+    <section className={compact ? 'platform platform--compact' : 'platform'} aria-label={t.platform.title}>
+      <h3>{t.platform.title}</h3>
       <dl className="platform-grid">
         <div>
-          <dt>CPU</dt>
+          <dt>{t.labels.cpu}</dt>
           <dd>
             <strong>{platform.cpu.name}</strong>
-            <span>{platform.cpu.cores} ядер · {platform.cpu.pcie_lanes} линий PCIe · {platform.cpu.tdp_w} Вт</span>
+            <span>{t.platform.coresWatts(platform.cpu.cores, platform.cpu.pcie_lanes, platform.cpu.tdp_w)}</span>
           </dd>
         </div>
         <div>
-          <dt>RAM</dt>
+          <dt>{t.labels.ram}</dt>
           <dd>
-            <strong>{gb(platform.ramGb)}</strong>
+            <strong>{gb(platform.ramGb, locale)}</strong>
             <span>{platform.ramNote}</span>
           </dd>
         </div>
         <div>
-          <dt>NVMe</dt>
+          <dt>{t.labels.nvme}</dt>
           <dd>
-            <strong>{nvme(platform.nvmeGb)}</strong>
+            <strong>{nvme(platform.nvmeGb, locale)}</strong>
             <span>{platform.nvmeNote}</span>
           </dd>
         </div>
         <div>
-          <dt>PSU</dt>
+          <dt>{t.labels.psu}</dt>
           <dd>
-            <strong>{num(platform.psuW, 0)} Вт</strong>
+            <strong>{num(platform.psuW, 0, locale)} {t.units.w}</strong>
             <span>{platform.psuNote}</span>
           </dd>
         </div>
         <div>
-          <dt>Охлаждение</dt>
+          <dt>{t.labels.cooling}</dt>
           <dd>
             <strong>{platform.cooling}</strong>
             <span>{platform.coolingNote}</span>
           </dd>
         </div>
         <div>
-          <dt>PCIe / ядра</dt>
+          <dt>{t.platform.pcieLabel}</dt>
           <dd>
-            <strong>{platform.requiredPcieLanes} линий · минимум {platform.coresMin} ядер</strong>
+            <strong>{t.platform.lanesCores(platform.requiredPcieLanes, platform.coresMin)}</strong>
             <span>{platform.cpuNote}</span>
           </dd>
         </div>
       </dl>
       {platform.warnings.length > 0 ? (
-        <ul className="warnings" aria-label="Предупреждения по платформе">
+        <ul className="warnings" aria-label={t.platform.warningsAria}>
           {platform.warnings.map((warning) => (
             <li key={warning}>{warning}</li>
           ))}

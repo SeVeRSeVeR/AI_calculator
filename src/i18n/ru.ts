@@ -1,9 +1,22 @@
 export const ru = {
   appTitle: 'LLM Server Calculator',
   appSubtitle: 'Подбор железа для локального инференса',
+  subtitleSuffix: ' · VRAM, KV-кеш, скорость, платформа',
+  locale: {
+    label: 'Язык интерфейса',
+    ru: 'RU',
+    en: 'EN',
+  },
+  help: {
+    label: 'Помощь',
+    aria: 'Открыть справку: гайды, глоссарий, FAQ',
+  },
   modes: {
     a: 'От железа к модели',
     b: 'От модели к железу',
+    aKicker: 'Режим A',
+    bKicker: 'Режим B',
+    tabsAria: 'Режим расчёта',
   },
   actions: {
     calculate: 'Рассчитать',
@@ -17,6 +30,10 @@ export const ru = {
     select: 'Выбрать',
     collapse: 'Свернуть',
     expand: 'Развернуть',
+    confirmReset: 'Сбросить все параметры, сохранённое состояние и query-ссылку?',
+    toastReset: 'Состояние сброшено',
+    skipLink: 'К содержимому',
+    closeNotice: 'Закрыть уведомление',
   },
   labels: {
     gpu: 'GPU',
@@ -42,6 +59,256 @@ export const ru = {
     nvme: 'NVMe',
     psu: 'БП',
     cooling: 'Охлаждение',
+  },
+  profiles: {
+    chat: 'Чат',
+    rag: 'RAG / длинный контекст',
+    code: 'Код / агенты',
+    batch: 'Пакетная обработка',
+  },
+  placeholders: {
+    gpu: 'Выберите GPU',
+    model: 'Выберите модель',
+    targetNotSet: 'не задан',
+  },
+  optgroups: {
+    consumer: 'Consumer',
+    workstation: 'Workstation / prosumer',
+    datacenter: 'Datacenter',
+    dense: 'Dense',
+    moe: 'MoE',
+    gpuServer: 'GPU-сервер (vLLM/SGLang/TGI)',
+    gguf: 'GGUF (llama.cpp)',
+    nvfp4: 'NVFP4/MXFP4 (Basalt)',
+  },
+  units: {
+    gb: 'ГБ',
+    tb: 'ТБ',
+    gbS: 'ГБ/с',
+    w: 'Вт',
+    cores: 'ядер',
+    lanes: 'линий',
+    tokens: 'токенов',
+  },
+  hints: {
+    gpuCatalog: 'VRAM, пропускная способность и TDP берутся из каталога.',
+    gpuCount: '1–8, одинаковые карты',
+    profile: 'Влияет на целевой tok/s и эффективность батча.',
+    context: '512–1 048 576; KV-кеш растёт линейно',
+    users: '1–10 000',
+    contextQuickAria: 'Быстрый выбор контекста',
+    dsparkA:
+      "Draft-модель подбирается для каждой целевой модели. Ускорение: 1.5× для vLLM/SGLang/Basalt, 1.3× для llama.cpp; TGI не поддерживает DSpark. У Basalt drafter'ы (DFlash/MTP) входят в пак.",
+    dsparkB:
+      'Для выбранной модели будет найдена draft-модель. Ускорение: 1.5× для vLLM/SGLang/Basalt, 1.3× для llama.cpp. Draft-модель учитывается в VRAM и при подборе MIN/OPTIMAL/MAX.',
+    utilDefault: (target: number, engine: string) => `По умолчанию ${target} для ${engine}`,
+    targetOptional: (toks: number) => `Опционально; по умолчанию берётся из профиля: ${toks} tok/s`,
+    targetSet: 'Используется для пометки моделей и линии цели на графике',
+    targetB: 'По умолчанию 15 tok/s; OPTIMAL обязан обеспечить этот темп.',
+    modelMoE: 'Для MoE память считается по total, скорость — по active параметрам.',
+    modelMax: (max: number) => `Максимум модели: ${max.toLocaleString('ru-RU')}`,
+    modelPickFirst: 'Сначала выберите модель',
+    engineAutoOffload: (engine: string) => `Движок выбирается автоматически: ${engine}. Offload доступен.`,
+    engineAutoNoOffload: (engine: string) => `Движок выбирается автоматически: ${engine}. Без offload.`,
+    profileRecommended: (toks: number) => `Рекомендуемый темп: ${toks} tok/s.`,
+    modeASubtitle: 'Задайте сервер и нагрузку — калькулятор проверит каждую модель каталога.',
+    modeBSubtitle: 'Выберите модель — получите три конфигурации с числовыми критериями.',
+    pressCalculate: (calculate: string) => `Нажмите «${calculate}» — покажем, какие поля заполнить.`,
+    modeAIntro:
+      'Будут проверены все модели каталога: dense и MoE, включая offload через llama.cpp и Basalt.',
+    modeBIntro:
+      'MIN допускает offload до 40%, OPTIMAL — 100% в VRAM с запасом 15–30%, MAX — рост ×1.5 по VRAM.',
+  },
+  dspark: {
+    label: 'DSpark — спекулятивное декодирование',
+    applied: (percent: string, draftGb: string) => `DSpark: +${percent}% к скорости (draft-модель ${draftGb})`,
+    notApplied: 'DSpark не применён.',
+    enabled: 'включён',
+  },
+  offload: {
+    modelWarning: (percent: string, weightsGb: string, drop: string) =>
+      `${percent} весов (${weightsGb}) в RAM. Ожидаемое падение скорости ~${drop}×.`,
+    configWarning: (percent: string, drop: string) =>
+      `${percent} весов в RAM, ожидаемое падение скорости ~${drop}×. RAM и CPU рассчитаны с учётом offload.`,
+  },
+  tight: {
+    warning: (percent: string) =>
+      `Запас VRAM ${percent} — меньше 15%. Рост контекста или пользователей приведёт к OOM.`,
+  },
+  kvPool: {
+    warning: (pool: number, users: number) =>
+      `KV-пула хватает на ${pool} из ${users} одновременных пользователей.`,
+  },
+  arch: {
+    title: (engine: string, arch: string) => `${engine} требует GPU архитектуры ${arch}`,
+    body: (actual: string, required: string) =>
+      `Выбрана карта архитектуры ${actual} — на ней этот движок не запустится. Числа ниже приведены для сравнения, но конфигурация нереализуема: выберите карту архитектуры ${required} или другой движок.`,
+  },
+  statusFilter: {
+    all: 'Все',
+    FITS_FULL: 'Полностью в VRAM',
+    FITS_TIGHT: 'Без запаса',
+    FITS_WITH_RAM: 'Offload в RAM',
+    aria: 'Фильтр по статусу размещения',
+  },
+  sort: {
+    label: 'Сортировка',
+    status: 'По статусу (по умолчанию)',
+    sizeDesc: 'Размер: сначала больше',
+    sizeAsc: 'Размер: сначала меньше',
+    speed: 'Скорость: сначала быстрее',
+    name: 'По алфавиту',
+  },
+  statusLabel: {
+    FITS_FULL: 'Полностью в VRAM',
+    FITS_TIGHT: 'Влезает без запаса',
+    FITS_WITH_RAM: 'Нужен offload в RAM',
+    NO_FIT: 'Не помещается',
+  },
+  statusShort: {
+    FITS_FULL: 'полностью в VRAM',
+    FITS_TIGHT: 'без запаса',
+    FITS_WITH_RAM: 'offload в RAM',
+    NO_FIT: 'не помещается',
+  },
+  statusBadge: {
+    full: (count: number) => `${count} full`,
+    tight: (count: number) => `${count} tight`,
+    offload: (count: number) => `${count} offload`,
+    noFit: (count: number) => `${count} no fit`,
+  },
+  noFitReasons: {
+    OFFLOAD_TOO_LARGE: 'нужно выгрузить больше 50% весов',
+    KV_POOL_EXHAUSTED: 'нет места под KV-кеш',
+    DSPARK_DRAFT_DOES_NOT_FIT: 'DSpark draft-модель не помещается',
+    PER_GPU_OVERFLOW: 'переполнение на одну GPU',
+    OFFLOAD_UNSUPPORTED: 'движок без offload',
+    KV_DOES_NOT_FIT: 'KV-кеш не помещается',
+  },
+  reasons: {
+    KV_POOL_EXHAUSTED: 'Веса и служебные буферы не оставляют места под KV-кеш.',
+    PER_GPU_OVERFLOW:
+      'На одну карту приходится больше памяти, чем доступно: TP не спасает из-за репликации активаций и контекста.',
+    OFFLOAD_TOO_LARGE: 'Для размещения потребовалось бы выгрузить больше 50% весов — это уже нерабочий режим.',
+    OFFLOAD_UNSUPPORTED: 'Движок не поддерживает offload. Используйте llama.cpp или карту с большей VRAM.',
+    KV_DOES_NOT_FIT: 'KV-кеш для заданного контекста и числа пользователей не помещается.',
+    DSPARK_DRAFT_DOES_NOT_FIT:
+      'DSpark draft-модель не помещается даже с offload в RAM. Отключите DSpark или уменьшите контекст.',
+  },
+  results: {
+    eyebrow: 'Результат',
+    aTitle: 'Модели под ваше железо',
+    bTitle: 'Три конфигурации',
+    viewAria: 'Формат представления результатов',
+    cards: 'Карточки',
+    chart: 'График',
+    modelsFit: (fits: number, total: number) => `из ${total} моделей помещаются (${fits})`,
+    vramBudget: 'Бюджет VRAM',
+    physical: 'Физически',
+    interconnect: 'Интерконнект',
+    emptyTry: 'Попробуйте один из вариантов — параметры пересчитаются автоматически.',
+    nudgeLowerQuantOn: 'Снизить квантизацию в пределах семейства движка',
+    nudgeLowerQuantOff: 'Уже самая низкая квантизация для этого движка',
+    nudgeLessContextOn: 'Уменьшить контекст вдвое',
+    nudgeLessContextOff: 'Контекст уже минимальный (512 токенов)',
+    nudgeMoreGpuOn: 'Добавить одну карту того же типа',
+    nudgeMoreGpuOff: 'Достигнут максимум — 8 GPU',
+    filterEmpty: 'В этом фильтре нет моделей — выберите другой статус.',
+    noFitTitle: (count: number) => `Не помещаются: ${count}`,
+    introTitle: 'Пока ничего не рассчитано',
+    summaryLine: (count: number, gpuName: string, quantName: string, ctx: string) =>
+      `${count} × ${gpuName} · ${quantName} · ${ctx} токенов`,
+    impossibleNote:
+      'KV-кеш нельзя выгрузить в RAM без потери смысла конфигурации, а веса при offload ограничены 40–50%.',
+    pcieNoNvlink: 'PCIe без NVLink',
+    readyToCalculate: 'готово к расчёту',
+    whatToChange: 'Что можно изменить',
+    minExistsButNotOptimal: (count: number, gpuName: string) =>
+      `Минимальная конфигурация существует (${count} × ${gpuName}), но оптимальная с полным размещением в VRAM — нет.`,
+    configsCount: (maxNote: string) => `конфигурации${maxNote}`,
+    maxNotNeeded: 'MAX не требуется',
+    maxEqualsOptimalNote:
+      'Оптимальная конфигурация уже покрывает рост: каталог не содержит более крупной совместимой сборки или двукратный параллелизм достигается на ней же.',
+    target: 'Цель',
+    context: 'Контекст',
+    users: 'Пользователи',
+  },
+  modelCard: {
+    dense: 'dense',
+    totalVram: 'Всего VRAM',
+    fromCards: (percent: string) => `${percent} от карт`,
+    layers: (count: number) => `${count} слоёв`,
+    contextUpTo: (ctx: string) => `контекст до ${ctx}`,
+    licenseOk: 'коммерческое использование разрешено',
+    licenseLimited: 'коммерческое использование ограничено',
+    configJson: 'config.json на Hugging Face',
+    sideLabel: 'Не участвует в подборе платформы',
+    platformShown: 'Платформа показана',
+    platformPick: 'Выбрать платформу',
+    weightsInVram: 'Веса в VRAM',
+    kvAt: (ctx: string) => `KV @ ${ctx}`,
+    speedPerSeq: 'Скорость / seq',
+    total: 'Суммарно',
+  },
+  configCard: {
+    titles: {
+      MIN: 'Минимальная',
+      OPTIMAL: 'Оптимальная',
+      MAX: 'Максимальная',
+    },
+    subtitles: {
+      MIN: 'Наименьшая суммарная VRAM; допускается offload до 40% весов.',
+      OPTIMAL: '100% весов и полный KV-пул в VRAM, запас 15–30%, все пользователи обслуживаются.',
+      MAX: 'Запас на рост: ×1.5 VRAM и ×2 к параллелизму относительно оптимальной.',
+    },
+    collapsedTitle: 'Оптимальная — MAX не требуется',
+    collapsedSubtitle: 'Оптимальная конфигурация уже покрывает двукратный рост нагрузки.',
+    physically: 'физически',
+    available: 'доступно',
+    used: 'занято',
+    spareVram: 'Запас VRAM',
+    batchEfficiency: 'Батч-эффективность',
+    warningsAria: 'Предупреждения конфигурации',
+    priceNote: 'Цена включает только GPU и CPU.',
+  },
+  platform: {
+    title: 'Рекомендуемая платформа',
+    pcieLabel: 'PCIe / ядра',
+    lanesCores: (lanes: number, cores: number) => `${lanes} линий · минимум ${cores} ядер`,
+    coresWatts: (cores: number, lanes: number, watts: number) => `${cores} ядер · ${lanes} линий PCIe · ${watts} Вт`,
+    warningsAria: 'Предупреждения по платформе',
+  },
+  chart: {
+    summary: (models: number, above: number, target: number, max: string) =>
+      `График скорости: ${models} моделей, ${above} из них достигают цели ${target} tok/s на пользователя. Максимум ${max} tok/s.`,
+    caption: 'Скорость decode на одного пользователя, tok/s. Цвет — статус размещения; пунктир — целевой темп.',
+    target: (target: number) => `Цель: ${target} tok/s`,
+    rowTitle: (name: string, perUser: string, status: string, total: string) =>
+      `${name}: ${perUser} tok/s на пользователя (${status}); суммарно ${total} tok/s`,
+  },
+  vramBar: {
+    aria: (parts: string) => `Распределение VRAM: ${parts}`,
+    overflow: (value: string) => `переполнение на ${value}`,
+    free: (value: string) => `свободно ${value}`,
+    segmentTitle: (label: string, value: string) => `${label}: ${value}`,
+    overflowTitle: (value: string) => `Переполнение: ${value} сверх бюджета`,
+    overflowLegend: (value: string) => `Переполнение: ${value}`,
+    freeLegend: (value: string) => `Свободно: ${value}`,
+    cardTitle: (index: number, used: string, budget: string) => `Карта ${index}: ${used} из ${budget}`,
+    perGpuNote: (count: number, gpuName: string, used: string, budget: string) =>
+      `${count} × ${gpuName}: ${used} footprint на карту из ${budget} доступных.`,
+  },
+  formErrors: {
+    title: 'Не хватает данных для расчёта:',
+  },
+  app: {
+    errorHint: 'Проверьте, что файлы data/*.v1.json доступны по относительному пути. Кнопка ниже повторит загрузку.',
+    catalogVersion: (version: string) => `Каталог v${version}`,
+    formulasVersion: (version: string) => `Формулы calc v${version}`,
+    build: (date: string) => `Сборка ${date}`,
+    collectedAt: (date: string) => `Дата сбора каталога: ${date}`,
+    docsAria: 'Документация',
+    repo: 'Репозиторий',
   },
   validation: {
     required: 'Заполните поле',
@@ -70,6 +337,61 @@ export const ru = {
     linkParamsIgnored: 'Некоторые параметры ссылки не распознаны',
     copied: 'Ссылка скопирована',
     copyFailed: 'Не удалось скопировать ссылку',
+  },
+  calc: {
+    dsparkUnsupported: (engine: string) =>
+      `DSpark не поддерживается движком ${engine}: ускорение не применено, draft-модель не учитывается.`,
+    dsparkNoDraft: 'DSpark включён, но для выбранной модели нет draft-модели: ускорение не применено.',
+    adviceHighSpeedInterconnect: (kind: string) =>
+      `Интерконнект ${kind} позволяет использовать TP с меньшими потерями.`,
+    adviceUnified: 'Unified memory: отдельный tensor parallelism не нужен, память общая.',
+    advicePcieWarning:
+      'TP через PCIe без NVLink теряет 60–70% агрегатной пропускной способности на all-reduce. Оценка tok/s уже учитывает этот штраф.',
+    advicePcieForTp:
+      'Для моделей, которые целиком помещаются на одну карту, TP не нужен. Если нужен мульти-GPU, рассмотрите llama.cpp layer-split или NVLink-платформу.',
+    advicePcieForLayerSplit:
+      'llama.cpp использует layer-split: веса делятся по слоям, all-reduce не требуется. Это предпочтительнее vLLM TP на PCIe.',
+    maxVramFallback: 'Каталог не позволяет увеличить VRAM в 1.5× — выбрана максимальная доступная конфигурация.',
+    maxLooseFallback: 'MAX не удалось подобрать по строгим критериям; показана крупнейшая совместимая конфигурация.',
+    minOffloadWarning: (percent: number, drop: number) =>
+      `MIN: ${percent}% весов в RAM, ожидаемое падение скорости ~${drop}×.`,
+    impossibleReason: (users: number, context: number, quantName: string) =>
+      `Модель не помещается полностью в VRAM при ${users} пользователях, контексте ${context.toLocaleString(
+        'ru-RU',
+      )} и квантизации ${quantName}.`,
+    recContextLabel: (context: number) => `Уменьшить контекст до ${Math.max(512, Math.floor(context / 2)).toLocaleString('ru-RU')}`,
+    recContextDescription: 'KV-кеш растёт линейно по контексту и числу пользователей.',
+    recQuantLabel: (name: string) => `Снизить квантизацию до ${name}`,
+    recQuantDescription: 'Меньше байт на параметр — меньше весов в VRAM.',
+    recModelDescription: (params: number, context: number) =>
+      `${params}B, ${context.toLocaleString('ru-RU')} токенов контекста.`,
+    platform: {
+      noCpu: (lanes: number, cores: number) =>
+        `В каталоге нет CPU, одновременно покрывающего ${lanes} линий PCIe и ${cores} ядер. Выбран максимальный по линиям.`,
+      cpuNoteOffload:
+        'При offload CPU участвует в prefill, токенизации и пересылке слоёв, поэтому требования повышены.',
+      cpuNoteFull:
+        'CPU не влияет на скорость decode при полном размещении в VRAM; он важен для prefill, токенизации и при offload.',
+      ramLarge: 'Расчётная RAM превышает 512 ГБ — потребуется серверная платформа с большим числом каналов.',
+      ramNoteOffload: (offloadedGb: string) =>
+        `В RAM выгружается ${offloadedGb} ГБ весов. Минимум: выгруженные веса + 6 ГБ на ОС и page cache, с коэффициентом 1.3.`,
+      ramNoteFull: (ramGb: number) =>
+        `При полном размещении в VRAM достаточно ${ramGb} ГБ: память нужна ОС, драйверам и page cache, но не для весов модели.`,
+      unifiedWarning: 'Unified memory: GPU и CPU используют общий пул — отдельная планка RAM не суммируется с VRAM.',
+      nvmeLarge: 'Для хранения 5 копий модели нужно больше 32 ТБ NVMe — используйте сетевой сторедж.',
+      nvmeNote: (weightsGb: string, models: number) =>
+        `Веса ${weightsGb} ГБ × ${models} моделей × 1.2 (запас на кванты и чекпойнты), но не менее 1 ТБ.`,
+      psuLarge: 'Расчётная мощность > 2000 Вт: нужен серверный БП или несколько БП с балансировкой.',
+      psuNote: (gpuWatts: string, cpuWatts: string) =>
+        `(${gpuWatts} Вт GPU + ${cpuWatts} Вт CPU + 150 Вт) × 1.3, округлено до стандартного номинала.`,
+      coolingHigh: 'СЖО / серверное жидкостное охлаждение',
+      coolingMid: 'СЖО 360 мм или серверные турбины',
+      coolingLow: 'Воздушное охлаждение',
+      coolingNoteDatacenter:
+        'SXM/OAM-карты рассчитаны на серверный шасси с высоконапорными вентиляторами; в потребительский корпус не ставятся.',
+      coolingNoteNormal: (tdp: string) =>
+        `Суммарный TDP GPU ${tdp} Вт. Учитывайте thermal throttling и продув корпуса; расчёт этого не моделирует.`,
+    },
   },
   disclaimer:
     'Расчёт оценочный (±15%). Не учитывает фрагментацию VRAM, драйверы, thermal throttling, особенности версии движка. Проверяйте на реальном железе.',

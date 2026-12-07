@@ -1,6 +1,6 @@
 {
-  "catalog_version": "2026.11",
-  "collected_at": "2026-11-16",
+  "catalog_version": "2026.12",
+  "collected_at": "2026-12-07",
   "quantizations": [
     {
       "id": "fp16",
@@ -9,7 +9,8 @@
       "bits": 16,
       "bytes_per_param": 2.0,
       "kv_bytes_per_elem": 2,
-      "description": "Полная точность, максимальная совместимость."
+      "description": "Полная точность, максимальная совместимость.",
+      "description_en": "Full precision, maximum compatibility."
     },
     {
       "id": "bf16",
@@ -18,7 +19,8 @@
       "bits": 16,
       "bytes_per_param": 2.0,
       "kv_bytes_per_elem": 2,
-      "description": "Полная точность с широким динамическим диапазоном."
+      "description": "Полная точность с широким динамическим диапазоном.",
+      "description_en": "Full precision with a wide dynamic range."
     },
     {
       "id": "fp8",
@@ -27,7 +29,8 @@
       "bits": 8,
       "bytes_per_param": 1.0,
       "kv_bytes_per_elem": 1,
-      "description": "Hopper/Ada/Blackwell; KV-кеш также можно держать в FP8."
+      "description": "Hopper/Ada/Blackwell; KV-кеш также можно держать в FP8.",
+      "description_en": "Hopper/Ada/Blackwell; the KV cache can also be kept in FP8."
     },
     {
       "id": "int8",
@@ -36,7 +39,8 @@
       "bits": 8,
       "bytes_per_param": 1.0,
       "kv_bytes_per_elem": 1,
-      "description": "8-битная весовая квантизация."
+      "description": "8-битная весовая квантизация.",
+      "description_en": "8-bit weight quantization."
     },
     {
       "id": "awq_4bit",
@@ -45,7 +49,8 @@
       "bits": 4,
       "bytes_per_param": 0.55,
       "kv_bytes_per_elem": 2,
-      "description": "Activation-aware weight quantization, хорошо для vLLM/SGLang."
+      "description": "Activation-aware weight quantization, хорошо для vLLM/SGLang.",
+      "description_en": "Activation-aware weight quantization, good for vLLM/SGLang."
     },
     {
       "id": "gptq_4bit",
@@ -54,7 +59,8 @@
       "bits": 4,
       "bytes_per_param": 0.55,
       "kv_bytes_per_elem": 2,
-      "description": "GPTQ, широкая поддержка в vLLM/TGI."
+      "description": "GPTQ, широкая поддержка в vLLM/TGI.",
+      "description_en": "GPTQ, wide support in vLLM/TGI."
     },
     {
       "id": "q8_0",
@@ -63,7 +69,8 @@
       "bits": 8,
       "bytes_per_param": 1.06,
       "kv_bytes_per_elem": 2,
-      "description": "Почти без потерь, удобно для llama.cpp."
+      "description": "Почти без потерь, удобно для llama.cpp.",
+      "description_en": "Nearly lossless, convenient for llama.cpp."
     },
     {
       "id": "q6_k",
@@ -72,7 +79,8 @@
       "bits": 6,
       "bytes_per_param": 0.82,
       "kv_bytes_per_elem": 2,
-      "description": "Компромисс качества и памяти."
+      "description": "Компромисс качества и памяти.",
+      "description_en": "A balance between quality and memory."
     },
     {
       "id": "q5_k_m",
@@ -81,7 +89,8 @@
       "bits": 5,
       "bytes_per_param": 0.7,
       "kv_bytes_per_elem": 2,
-      "description": "Средняя квантизация."
+      "description": "Средняя квантизация.",
+      "description_en": "Medium quantization."
     },
     {
       "id": "q4_k_m",
@@ -90,7 +99,8 @@
       "bits": 4,
       "bytes_per_param": 0.55,
       "kv_bytes_per_elem": 2,
-      "description": "Де-факто стандарт для локального инференса."
+      "description": "Де-факто стандарт для локального инференса.",
+      "description_en": "The de facto standard for local inference."
     },
     {
       "id": "q3_k_m",
@@ -99,7 +109,28 @@
       "bits": 3,
       "bytes_per_param": 0.43,
       "kv_bytes_per_elem": 2,
-      "description": "Агрессивная квантизация, заметная потеря качества."
+      "description": "Агрессивная квантизация, заметная потеря качества.",
+      "description_en": "Aggressive quantization with noticeable quality loss."
+    },
+    {
+      "id": "nvfp4",
+      "name": "NVFP4",
+      "family": "nvfp4",
+      "bits": 4,
+      "bytes_per_param": 0.56,
+      "kv_bytes_per_elem": 2,
+      "description": "4-битный формат Blackwell (E2M1 + масштабы на блоки 16 + тензорный масштаб). Родной формат для движка Basalt; для MXFP4-паков размеры совпадают.",
+      "description_en": "Blackwell 4-bit format (E2M1 + scales per 16-block tensor + tensor scale). Native format for the Basalt engine; MXFP4 packs have the same size."
+    },
+    {
+      "id": "mxfp4",
+      "name": "MXFP4",
+      "family": "nvfp4",
+      "bits": 4,
+      "bytes_per_param": 0.56,
+      "kv_bytes_per_elem": 2,
+      "description": "OCP-стандарт MXFP4 (масштабы на блоки 32). Пакеты Basalt хранят experts-тензоры именно в MXFP4; эффективный размер ≈ NVFP4.",
+      "description_en": "OCP MXFP4 standard (scales per 32-block). Basalt packs store expert tensors in MXFP4; effective size ≈ NVFP4."
     }
   ]
 }
