@@ -63,7 +63,7 @@ export const en: Dict = {
     collapse: 'Collapse',
     expand: 'Expand',
     confirmReset: 'Reset all parameters, saved state and the query link?',
-    resetTitle: 'Reset everything',
+    resetTitle: 'Reset all',
     resetConfirm: 'Reset',
     cancel: 'Cancel',
     themeToLight: 'Turn on light theme',

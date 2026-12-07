@@ -105,7 +105,6 @@
   --hover-wash-strong: rgba(148, 163, 184, 0.14);
   --hover-line: rgba(148, 163, 184, 0.5);
   --code-bg: rgba(148, 163, 184, 0.12);
-  --overlay: rgba(4, 7, 15, 0.7);
   --overlay-strong: rgba(4, 7, 15, 0.78);
   --toast-bg: #0f1c2e;
   --jump-bg: #0e1c33;
@@ -224,7 +223,6 @@
   --hover-wash-strong: rgba(15, 23, 42, 0.09);
   --hover-line: rgba(15, 23, 42, 0.32);
   --code-bg: rgba(15, 23, 42, 0.06);
-  --overlay: rgba(15, 23, 42, 0.45);
   --overlay-strong: rgba(15, 23, 42, 0.5);
   --toast-bg: #ffffff;
   --jump-bg: #ffffff;
@@ -335,6 +333,11 @@ code {
   color: var(--on-accent);
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   box-shadow: 0 0 30px var(--accent-glow);
+}
+
+:root[data-theme='light'] .brand-mark {
+  /* Светлый глиф на teal-indigo градиенте: ≥3:1 на обоих концах градиента. */
+  color: #ffffff;
 }
 
 .brand h1 {
@@ -718,7 +721,7 @@ input::placeholder {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: var(--overlay);
+  background: var(--overlay-strong);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1695,7 +1698,7 @@ input::placeholder {
   .header-actions {
     width: 100%;
   }
-  .header-actions .button {
+  .header-actions .button:not(.theme-toggle) {
     flex: 1;
   }
   .mode-tab {
@@ -1730,6 +1733,24 @@ input::placeholder {
 }
 
 @media (max-width: 520px) {
+  /* Узкий экран: действия шапки сеткой 2×N — без переносов подписей и растянутой иконки. */
+  .header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .header-actions .button {
+    min-width: 0;
+  }
+  .locale-switch {
+    grid-column: 1 / -1;
+  }
+  .locale-button {
+    flex: 1;
+  }
+  .theme-toggle {
+    justify-self: end;
+  }
   .field-row {
     grid-template-columns: 1fr;
   }
