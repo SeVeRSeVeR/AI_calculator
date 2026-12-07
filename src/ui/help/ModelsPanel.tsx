@@ -4,6 +4,14 @@ import type { Model } from '../../data/types';
 import { getModelsGuides, type ModelGuide, type ModelTask } from '../../content/models';
 import { useI18n } from '../../i18n/useI18n';
 import { useAppStore } from '../../state/store';
+import {
+  SPEED_ORDER,
+  VRAM_ORDER,
+  inSpeedRange,
+  inVramRange,
+  type SpeedRange,
+  type VramRange,
+} from './modelFilters';
 
 const TASK_ORDER: ModelTask[] = ['code', 'agents', 'reasoning', 'chat', 'multimodal', 'embeddings', 'draft'];
 
@@ -24,6 +32,8 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
   const setMode = useAppStore((state) => state.setMode);
   const setB = useAppStore((state) => state.setB);
   const [task, setTask] = useState<ModelTask | 'all'>('all');
+  const [vramRange, setVramRange] = useState<VramRange>('all');
+  const [speedRange, setSpeedRange] = useState<SpeedRange>('all');
   const [compare, setCompare] = useState<string[]>([]);
   const compareRef = useRef<HTMLDivElement>(null);
 
@@ -40,12 +50,18 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
       .filter((row): row is PanelRow => row !== null);
   }, [guides, catalog]);
 
-  const filteredRows = useMemo(
-    () => rows.filter((row) => task === 'all' || row.guide.tasks.includes(task)),
-    [rows, task],
-  );
-
   const q4 = catalog?.quantizations.find((item) => item.id === 'q4_k_m');
+
+  // Фильтры комбинируются: направление + VRAM весов Q4 + прокси скорости.
+  const filteredRows = useMemo(() => {
+    const weightsOf = (model: Model) => (q4 ? weightsGb(model, q4) : null);
+    return rows.filter((row) => {
+      if (task !== 'all' && !row.guide.tasks.includes(task)) return false;
+      if (!inVramRange(weightsOf(row.model), vramRange)) return false;
+      if (!inSpeedRange(row.model.params_active_b, speedRange)) return false;
+      return true;
+    });
+  }, [rows, task, vramRange, speedRange, q4]);
 
   const toggleCompare = (id: string) => {
     setCompare((current) =>
@@ -92,6 +108,41 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
             {t.models.tasks[item]}
           </button>
         ))}
+      </div>
+
+      <div className="models-filter-row">
+        <span className="models-filter-label">{t.models.vramLabel}</span>
+        <div className="models-filters models-filters--sub" role="group" aria-label={t.models.vramAria}>
+          {VRAM_ORDER.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`chip${vramRange === item ? ' chip--active' : ''}`}
+              aria-pressed={vramRange === item}
+              onClick={() => setVramRange(item)}
+            >
+              {t.models.vram[item]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="models-filter-row">
+        <span className="models-filter-label">{t.models.speedLabel}</span>
+        <div className="models-filters models-filters--sub" role="group" aria-label={t.models.speedAria}>
+          {SPEED_ORDER.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`chip${speedRange === item ? ' chip--active' : ''}`}
+              aria-pressed={speedRange === item}
+              onClick={() => setSpeedRange(item)}
+            >
+              {t.models.speed[item]}
+            </button>
+          ))}
+        </div>
+        <p className="muted models-speed-hint">{t.models.speedHint}</p>
       </div>
 
       <p className="muted models-compare-hint">{t.models.compareHint}</p>

@@ -273,6 +273,10 @@
 /* Каталог моделей (интерактивный раздел помощи) */
 .models-panel { display: flex; flex-direction: column; gap: 12px; }
 .models-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.models-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.models-filter-label { font-size: 12px; font-weight: 600; color: var(--text-label); white-space: nowrap; }
+.models-filters--sub { flex: 1; }
+.models-speed-hint { margin: 0; flex-basis: 100%; font-size: 12px; }
 .models-compare-hint { margin: 0; font-size: 12.5px; }
 .models-compare { margin-bottom: 4px; scroll-margin-top: 8px; }
 .models-jump { position: sticky; bottom: 12px; align-self: flex-end; z-index: 5; border: 1px solid var(--accent-border-strong); border-radius: 999px; background: var(--jump-bg); color: var(--accent-text); font-size: 13px; padding: 8px 16px; cursor: pointer; box-shadow: var(--shadow-jump); }
