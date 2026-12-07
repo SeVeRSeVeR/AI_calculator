@@ -33,6 +33,7 @@ export const ru = {
     compareTitle: 'Сравнение моделей',
     compareClear: 'Очистить сравнение',
     compareHint: 'Отметьте до трёх моделей, чтобы сравнить их бок о бок.',
+    jumpToCompare: 'Перейти к сравнению',
     noModels: 'Нет моделей под выбранный фильтр',
     directions: 'Направление',
     weightsQ4: 'Веса при Q4_K_M',

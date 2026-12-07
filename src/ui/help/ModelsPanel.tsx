@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { weightsGb } from '../../calc/core';
 import type { Model } from '../../data/types';
 import { getModelsGuides, type ModelGuide, type ModelTask } from '../../content/models';
@@ -25,6 +25,7 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
   const setB = useAppStore((state) => state.setB);
   const [task, setTask] = useState<ModelTask | 'all'>('all');
   const [compare, setCompare] = useState<string[]>([]);
+  const compareRef = useRef<HTMLDivElement>(null);
 
   const guides = useMemo(() => getModelsGuides(locale), [locale]);
 
@@ -88,7 +89,7 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
       <p className="muted models-compare-hint">{t.models.compareHint}</p>
 
       {compared.length >= 2 ? (
-        <div className="help-table-wrap models-compare">
+        <div className="help-table-wrap models-compare" ref={compareRef}>
           <table>
             <thead>
               <tr>
@@ -228,6 +229,16 @@ export function ModelsPanel({ onClose }: ModelsPanelProps) {
           ))}
         </div>
       )}
+
+      {compare.length >= 2 ? (
+        <button
+          type="button"
+          className="models-jump"
+          onClick={() => compareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          ↑ {t.models.jumpToCompare} · {compare.length}
+        </button>
+      ) : null}
     </div>
   );
 }

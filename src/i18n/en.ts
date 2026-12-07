@@ -35,6 +35,7 @@ export const en: Dict = {
     compareTitle: 'Model comparison',
     compareClear: 'Clear comparison',
     compareHint: 'Pick up to three models to compare them side by side.',
+    jumpToCompare: 'Jump to comparison',
     noModels: 'No models match the selected filter',
     directions: 'Direction',
     weightsQ4: 'Weights at Q4_K_M',
