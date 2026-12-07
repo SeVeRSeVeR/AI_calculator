@@ -352,7 +352,7 @@ export function ModeA() {
           />
 
           <div className="chips" aria-label={t.hints.contextQuickAria}>
-            {[4096, 8192, 32768, 131072, 1048576].map((value) => (
+            {[4096, 8192, 32768, 131072, 262144, 524288, 1048576].map((value) => (
               <button
                 key={value}
                 type="button"
