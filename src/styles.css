@@ -275,6 +275,12 @@ form {
   letter-spacing: 0.01em;
 }
 
+/* В двухколоночных рядах label резервирует высоту двух строк (12.5px × 1.55 × 2),
+   чтобы поля с однострочным и перенесённым заголовком стояли на одном уровне. */
+.field-row .field > label {
+  min-height: 3.1em;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
