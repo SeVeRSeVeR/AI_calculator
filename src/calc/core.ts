@@ -228,7 +228,14 @@ export function computeFullMemory(input: MemoryInput): FullMemoryResult {
   const kvPool = vramTotalGb - weights - overhead - workspace;
   const interconnect = interconnectOf(gpus);
   const nccl = ncclBufferGb(gpuCount, engine, interconnect);
-  const perGpu = gpuCount > 0 ? weights / gpuCount + kvPool / gpuCount + CUDA_CONTEXT_GB + nccl : Infinity;
+  // kvPool зажимается нулём: при отрицательном kvPool (веса не помещаются) веса
+  // сокращались бы с kvPool в сумме weights + kvPool, и perGpu переставал бы
+  // зависеть от модели — fitPerGpu «пропускал» бы любую модель на любую карту
+  // (проявлялось в профиле embeddings, где гейт kvPoolGb > 0 не применяется).
+  const perGpu =
+    gpuCount > 0
+      ? weights / gpuCount + Math.max(0, kvPool) / gpuCount + CUDA_CONTEXT_GB + nccl
+      : Infinity;
   const fitPerGpu = gpuCount > 0 && perGpu <= vramPerGpuGb + 1e-9;
   const spareRatio = vramTotalGb > 0 ? kvPool / vramTotalGb : 0;
   // Без KV-кеша параллелизм не ограничен памятью под KV: считаем пользователей.

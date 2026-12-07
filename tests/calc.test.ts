@@ -319,4 +319,32 @@ describe('расчётное ядро и режим A', () => {
     const enough = recommendPlatform({ ...input, availableRamGb: 64 });
     expect(enough.warnings.some((warning) => warning.includes('превышает указанную'))).toBe(false);
   });
+
+  it('74. Профиль embeddings: fitPerGpu зависит от весов — 70B не «влезает» в 12GB', () => {
+    const base = {
+      gpus: gpuList('rtx3060', 1),
+      model: model('llama-3.3-70b'),
+      quant: quant('q4_k_m'),
+      engine: engine('llama_cpp'),
+      contextTokens: 4096,
+      users: 1,
+      profile: 'embeddings' as const,
+    };
+    // До зажима max(0, kvPool) веса сокращались с kvPool: perGpu не зависел
+    // от модели и embeddings-профиль «пропускал» 70B на RTX 3060 12GB.
+    const evaluation = evaluateModel(base);
+    expect(evaluation.status).toBe('NO_FIT');
+    // Веса не помещаются в VRAM, а offload 40.8 → 7.8 ГБ = 81% > 50%.
+    expect(evaluation.reason).toBe('OFFLOAD_TOO_LARGE');
+    expect(evaluation.full.perGpuFootprintGb).toBeGreaterThan(gpu('rtx3060').vram_gb);
+
+    // GPU-only движок: offload недоступен → PER_GPU_OVERFLOW.
+    const gpuOnly = evaluateModel({ ...base, engine: engine('vllm') });
+    expect(gpuOnly.status).toBe('NO_FIT');
+    expect(gpuOnly.reason).toBe('PER_GPU_OVERFLOW');
+
+    // Малая эмбеддинг-модель по-прежнему помещается: «да»-случай не сломан.
+    const small = evaluateModel({ ...base, model: model('qwen3-embedding-8b') });
+    expect(small.status).toBe('FITS_FULL');
+  });
 });
