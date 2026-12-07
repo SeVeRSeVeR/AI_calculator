@@ -3,6 +3,7 @@ import type { ModelEvaluation } from '../calc/fit';
 import type { FitStatus } from '../data/types';
 import { tps } from './format';
 
+/* var() в SVG presentation-атрибутах поддержан не во всех браузерах — цвета передаём через style. */
 const STATUS_COLOR: Record<FitStatus, string> = {
   FITS_FULL: 'var(--ok)',
   FITS_TIGHT: 'var(--tight)',
@@ -61,7 +62,7 @@ export function SpeedChart({
             y1={4}
             x2={targetX}
             y2={height - 4}
-            stroke="var(--accent-2)"
+            style={{ stroke: 'var(--accent-2)' }}
             strokeWidth={1.5}
             strokeDasharray="5 4"
           />
@@ -91,7 +92,7 @@ export function SpeedChart({
                   width={barW}
                   height={ROW_H - 10}
                   rx={4}
-                  fill={STATUS_COLOR[row.status]}
+                  style={{ fill: STATUS_COLOR[row.status] }}
                   opacity={0.85}
                 />
                 <text x={LABEL_W + barW + 8} y={y + ROW_H / 2 + 4} className="speed-chart-value">

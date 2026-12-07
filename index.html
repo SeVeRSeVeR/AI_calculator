@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Стартовый цвет системного UI; далее обновляется из src/state/theme.ts под текущую тему. -->
     <meta name="theme-color" content="#0b1020" />
     <meta
       name="description"
@@ -11,7 +12,8 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>LLM Server Calculator — подбор железа для локального инференса</title>
     <script>
-      /* Анти-flicker: тема ставится до отрисовки (ручной выбор → localStorage, иначе системная). */
+      /* Анти-flicker: тема ставится до отрисовки (ручной выбор → localStorage, иначе системная).
+         Ключ синхронизирован со STORAGE_KEY в src/state/theme.ts. */
       (function () {
         try {
           var theme = localStorage.getItem('ai-calc-theme');

@@ -1,8 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
 
+/** Ключ синхронизирован с анти-flicker скриптом в index.html. */
 const STORAGE_KEY = 'ai-calc-theme';
+
+/** Цвет системного UI браузера (meta theme-color) под каждую тему. */
+const META_COLOR: Record<Theme, string> = {
+  dark: '#0b1020',
+  light: '#f8fafc',
+};
 
 function systemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -23,26 +30,34 @@ export function initialTheme(): Theme {
 }
 
 /**
- * Тема оформления: применяет data-theme к <html>, слушает системные изменения,
- * пока пользователь не сделал ручной выбор (toggle пишет в localStorage).
+ * Тема оформления: применяет data-theme к <html> и обновляет meta theme-color.
+ * Слушает системные изменения, пока пользователь не сделал ручной выбор:
+ * toggle пишет в localStorage, а при недоступном хранилище ручной выбор
+ * защищён внутриигровым флагом (системная смена его не перезатрёт).
  */
 export function useTheme(): { theme: Theme; toggle: () => void } {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const manualChoice = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', META_COLOR[theme]);
   }, [theme]);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: light)');
     const onChange = () => {
-      if (!readStored()) setTheme(systemTheme());
+      if (manualChoice.current || readStored()) return;
+      setTheme(systemTheme());
     };
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
 
   const toggle = () => {
+    manualChoice.current = true;
     setTheme((previous) => {
       const next: Theme = previous === 'dark' ? 'light' : 'dark';
       try {

@@ -154,9 +154,9 @@
   --text-label: #334155;
   --text-soft: #334155;
   --text-dim: #475569;
-  --text-dim-2: #64748b;
-  --text-dim-3: #64748b;
-  --text-placeholder: #94a3b8;
+  --text-dim-2: #5b6b82;
+  --text-dim-3: #5b6b82;
+  --text-placeholder: #64748b;
 
   /* Брендовые акценты */
   --accent: #0d9488;
@@ -234,11 +234,11 @@
   /* Полосы VRAM */
   --bar-track: #e2e8f0;
   --bar-track-border: rgba(15, 23, 42, 0.12);
-  --bar-weights-a: #0d9488;
-  --bar-weights-b: #14b8a6;
-  --bar-kv-a: #4f46e5;
-  --bar-kv-b: #818cf8;
-  --bar-reserved: #94a3b8;
+  --bar-weights-a: #0f766e;
+  --bar-weights-b: #0d9488;
+  --bar-kv-a: #4338ca;
+  --bar-kv-b: #4f46e5;
+  --bar-reserved: #64748b;
   --swatch-free-border: rgba(15, 23, 42, 0.35);
   --ram-hatch-a: rgba(234, 88, 12, 0.8);
   --ram-hatch-b: rgba(234, 88, 12, 0.35);
@@ -356,9 +356,13 @@ code {
 }
 
 .theme-toggle {
+  /* Иконку не растягивать: в ≤760px ряд действий даёт flex: 1 кнопкам. */
+  flex: 0 0 auto;
   min-width: 44px;
   padding: 9px 12px;
-  font-size: 16px;
+}
+.theme-toggle svg {
+  display: block;
 }
 
 .locale-switch {

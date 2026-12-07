@@ -7,6 +7,7 @@ import { useTheme } from './state/theme';
 import { Disclaimer } from './ui/Disclaimer';
 import { HelpView } from './ui/help/HelpView';
 import { ConfirmDialog } from './ui/ConfirmDialog';
+import { MoonIcon, SunIcon } from './ui/icons';
 import { ModeA } from './ui/ModeA';
 import { ModeB } from './ui/ModeB';
 
@@ -37,6 +38,7 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const timer = useRef<number | null>(null);
+  const resetBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     void load();
@@ -86,6 +88,13 @@ export function App() {
     setConfirmOpen(false);
     resetAll();
     showToast(t.actions.toastReset);
+    resetBtnRef.current?.focus();
+  };
+
+  /** Закрытие модалки с возвратом фокуса на кнопку-триггер (клавиатурная доступность). */
+  const closeConfirm = () => {
+    setConfirmOpen(false);
+    resetBtnRef.current?.focus();
   };
 
   return (
@@ -132,17 +141,17 @@ export function App() {
           <button type="button" className="button button--ghost" onClick={copyLink}>
             {t.actions.copyLink}
           </button>
-          <button type="button" className="button button--ghost" onClick={reset}>
+          <button ref={resetBtnRef} type="button" className="button button--ghost" onClick={reset}>
             {t.actions.reset}
           </button>
           <button
             type="button"
             className="button button--ghost theme-toggle"
-            aria-label={t.actions.themeAria}
-            title={t.actions.themeAria}
+            aria-label={theme === 'dark' ? t.actions.themeToLight : t.actions.themeToDark}
+            title={theme === 'dark' ? t.actions.themeToLight : t.actions.themeToDark}
             onClick={toggle}
           >
-            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
       </header>
@@ -241,7 +250,7 @@ export function App() {
           confirmLabel={t.actions.resetConfirm}
           cancelLabel={t.actions.cancel}
           onConfirm={confirmReset}
-          onCancel={() => setConfirmOpen(false)}
+          onCancel={closeConfirm}
         />
       ) : null}
     </div>
