@@ -4,10 +4,10 @@ import type { FitStatus } from '../data/types';
 import { tps } from './format';
 
 const STATUS_COLOR: Record<FitStatus, string> = {
-  FITS_FULL: '#34d399',
-  FITS_TIGHT: '#fbbf24',
-  FITS_WITH_RAM: '#fb923c',
-  NO_FIT: '#f87171',
+  FITS_FULL: 'var(--ok)',
+  FITS_TIGHT: 'var(--tight)',
+  FITS_WITH_RAM: 'var(--ram)',
+  NO_FIT: 'var(--bad)',
 };
 
 const WIDTH = 1000;
@@ -61,7 +61,7 @@ export function SpeedChart({
             y1={4}
             x2={targetX}
             y2={height - 4}
-            stroke="#818cf8"
+            stroke="var(--accent-2)"
             strokeWidth={1.5}
             strokeDasharray="5 4"
           />

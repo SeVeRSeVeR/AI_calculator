@@ -3,6 +3,7 @@ import { CALC_VERSION } from './calc/core';
 import { useI18n } from './i18n/useI18n';
 import { useAppStore } from './state/store';
 import { useHelpRoute } from './state/help';
+import { useTheme } from './state/theme';
 import { Disclaimer } from './ui/Disclaimer';
 import { HelpView } from './ui/help/HelpView';
 import { ConfirmDialog } from './ui/ConfirmDialog';
@@ -30,6 +31,7 @@ export function App() {
   const locale = useAppStore((state) => state.locale);
   const setLocale = useAppStore((state) => state.setLocale);
   const helpRoute = useHelpRoute();
+  const { theme, toggle } = useTheme();
   const { t } = useI18n();
 
   const [toast, setToast] = useState<string | null>(null);
@@ -99,6 +101,16 @@ export function App() {
           </div>
         </div>
         <div className="header-actions">
+          <button
+            type="button"
+            className="button button--ghost theme-toggle"
+            aria-label={t.actions.themeAria}
+            title={t.actions.themeAria}
+            onClick={toggle}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+            {theme === 'dark' ? t.actions.themeToLight : t.actions.themeToDark}
+          </button>
           <div className="locale-switch" role="group" aria-label={t.locale.label}>
             <button
               type="button"
