@@ -7,6 +7,8 @@ export interface ModeAForm {
   gpuCount: number | '';
   context: number | '';
   users: number | '';
+  /** Изображений в запросе для мультимодальных моделей; 0 — текст без vision. */
+  images: number | '';
   profile: Profile;
   quantId: string;
   engineId: string;
@@ -20,6 +22,8 @@ export interface ModeBForm {
   quantId: string;
   context: number | '';
   users: number | '';
+  /** Изображений в запросе; рендерится только для мультимодальных моделей. */
+  images: number | '';
   targetToks: number | '';
   profile: Profile;
   useDSpark: boolean;
@@ -30,6 +34,7 @@ export const DEFAULT_MODE_A: ModeAForm = {
   gpuCount: 1,
   context: 8192,
   users: 1,
+  images: 0,
   profile: 'chat',
   quantId: 'awq_4bit',
   engineId: 'vllm',
@@ -43,10 +48,11 @@ export const DEFAULT_MODE_B: ModeBForm = {
   quantId: 'q4_k_m',
   context: 8192,
   users: 1,
+  images: 0,
   targetToks: 15,
   profile: 'chat',
   useDSpark: false,
 };
 
 export const STORAGE_KEY = 'llmcalc.v1';
-export const PROFILES: Profile[] = ['chat', 'rag', 'code', 'batch'];
+export const PROFILES: Profile[] = ['chat', 'rag', 'code', 'batch', 'agent', 'reasoning', 'embeddings'];

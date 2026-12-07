@@ -36,7 +36,7 @@ function parseFloatParam(raw: string | null, min: number, max: number): number |
 }
 
 const QUERY_KEYS = new Set([
-  'mode', 'gpu', 'n', 'ctx', 'u', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds', 'lang',
+  'mode', 'gpu', 'n', 'ctx', 'u', 'images', 'q', 'e', 'profile', 'util', 'target', 'model', 'ds', 'lang',
 ]);
 
 export function readSeed(): Seed | null {
@@ -89,6 +89,12 @@ export function readSeed(): Seed | null {
     a.users = users;
     b.users = users;
   } else if (params.has('u')) ignored = true;
+
+  const images = parseInteger(params.get('images'), 0, 32);
+  if (images !== undefined) {
+    a.images = images;
+    b.images = images;
+  } else if (params.has('images')) ignored = true;
 
   const target = parseInteger(params.get('target'), 1, 1_000);
   if (target !== undefined) {
@@ -164,6 +170,7 @@ function sanitizeStoredA(raw: Partial<ModeAForm> | undefined): Partial<ModeAForm
   if (typeof raw.gpuCount === 'number') out.gpuCount = raw.gpuCount;
   if (typeof raw.context === 'number') out.context = raw.context;
   if (typeof raw.users === 'number') out.users = raw.users;
+  if (typeof raw.images === 'number') out.images = raw.images;
   if (typeof raw.targetToks === 'number') out.targetToks = raw.targetToks;
   if (typeof raw.utilTarget === 'number') out.utilTarget = raw.utilTarget;
   if (typeof raw.quantId === 'string') out.quantId = raw.quantId;
@@ -179,6 +186,7 @@ function sanitizeStoredB(raw: Partial<ModeBForm> | undefined): Partial<ModeBForm
   if (typeof raw.modelId === 'string') out.modelId = raw.modelId;
   if (typeof raw.context === 'number') out.context = raw.context;
   if (typeof raw.users === 'number') out.users = raw.users;
+  if (typeof raw.images === 'number') out.images = raw.images;
   if (typeof raw.targetToks === 'number') out.targetToks = raw.targetToks;
   if (typeof raw.quantId === 'string') out.quantId = raw.quantId;
   if (raw.profile && PROFILES.includes(raw.profile)) out.profile = raw.profile;
@@ -195,6 +203,8 @@ export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?
     if (a.gpuCount !== '') params.set('n', String(a.gpuCount));
     if (a.context !== '') params.set('ctx', String(a.context));
     if (a.users !== '') params.set('u', String(a.users));
+    // Изображения не пишем в ссылку при значении по умолчанию (0).
+    if (a.images !== '' && a.images !== 0) params.set('images', String(a.images));
     if (a.quantId) params.set('q', a.quantId);
     if (a.engineId) params.set('e', a.engineId);
     params.set('profile', a.profile);
@@ -206,6 +216,8 @@ export function buildShareParams(mode: Mode, a: ModeAForm, b: ModeBForm, locale?
     if (b.quantId) params.set('q', b.quantId);
     if (b.context !== '') params.set('ctx', String(b.context));
     if (b.users !== '') params.set('u', String(b.users));
+    // Изображения не пишем в ссылку при значении по умолчанию (0).
+    if (b.images !== '' && b.images !== 0) params.set('images', String(b.images));
     if (b.targetToks !== '') params.set('target', String(b.targetToks));
     params.set('profile', b.profile);
     if (b.useDSpark) params.set('ds', '1');

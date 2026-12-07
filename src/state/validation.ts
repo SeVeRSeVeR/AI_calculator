@@ -62,6 +62,11 @@ export function validateModeA(form: ModeAForm, catalog: Catalog, dict: Dict = ru
     warnings.users = dict.validation.usersLarge;
   }
 
+  if (isBlank(form.images)) errors.images = dict.validation.required;
+  else if (!isInteger(Number(form.images)) || Number(form.images) < 0 || Number(form.images) > 32) {
+    errors.images = dict.validation.imagesRange;
+  }
+
   if (!isBlank(form.targetToks)) {
     if (!isInteger(Number(form.targetToks)) || Number(form.targetToks) < 1 || Number(form.targetToks) > 1_000) {
       errors.targetToks = dict.validation.targetRange;
@@ -110,6 +115,11 @@ export function validateModeB(
     errors.users = dict.validation.usersRange;
   } else if (Number(form.users) > 1_000) {
     warnings.users = dict.validation.usersLarge;
+  }
+
+  if (isBlank(form.images)) errors.images = dict.validation.required;
+  else if (!isInteger(Number(form.images)) || Number(form.images) < 0 || Number(form.images) > 32) {
+    errors.images = dict.validation.imagesRange;
   }
 
   if (isBlank(form.targetToks)) errors.targetToks = dict.validation.required;

@@ -41,6 +41,11 @@ export function searchHelp(content: HelpContent, rawQuery: string): HelpSection[
 
   const sections: HelpSection[] = [];
   for (const section of content.sections) {
+    // Интерактивные разделы (модели) фильтруются собственным UI, в поиск не включаем их записи.
+    if (section.interactive) {
+      sections.push(section);
+      continue;
+    }
     const sectionMatches =
       section.title.toLowerCase().includes(query) || (section.intro ?? '').toLowerCase().includes(query);
     const entries = sectionMatches

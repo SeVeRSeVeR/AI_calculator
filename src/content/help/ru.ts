@@ -12,6 +12,13 @@ export const helpRu: HelpContent = {
   resultsCount: (count: number) => `Найдено разделов: ${count}`,
   sections: [
     {
+      id: 'models',
+      title: 'Каталог моделей',
+      intro: 'Направленность, плюсы и минусы моделей, ссылки и открытые тесты; фильтры и сравнение.',
+      interactive: true,
+      entries: [],
+    },
+    {
       id: 'choose',
       title: 'Как выбрать',
       intro: 'Короткие ответы на вопросы, которые возникают до первого расчёта.',

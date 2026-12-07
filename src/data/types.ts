@@ -59,6 +59,10 @@ export interface Model {
   notes?: string;
   is_draft?: boolean;
   dspark_target_models?: string[];
+  /** Направление модели: текст, мультимодальная (vision) или эмбеддинги. По умолчанию text. */
+  modality?: 'text' | 'multimodal' | 'embeddings';
+  /** Оценка VRAM vision-энкодера (tower), ГБ; только для modality=multimodal. */
+  vision_encoder_gb?: number;
 }
 
 export interface Quantization {
@@ -111,7 +115,7 @@ export interface Catalog {
   collectedAt: string;
 }
 
-export type Profile = 'chat' | 'rag' | 'code' | 'batch';
+export type Profile = 'chat' | 'rag' | 'code' | 'batch' | 'agent' | 'reasoning' | 'embeddings';
 
 export type FitStatus = 'FITS_FULL' | 'FITS_TIGHT' | 'FITS_WITH_RAM' | 'NO_FIT';
 

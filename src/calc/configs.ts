@@ -76,6 +76,8 @@ export interface ModeBRequest {
   users: number;
   targetToks: number;
   profile: Profile;
+  /** Изображений в запросе (для мультимодальных моделей). */
+  images?: number;
   useDSpark?: boolean;
   draftModel?: Model | null;
   /** Словарь сообщений для warnings/reason/recommendations; по умолчанию ru. */
@@ -261,7 +263,9 @@ function pickMinConfigs(
   engine: Engine,
   combos: Combo[],
 ): HardwareConfig[] {
-  const { catalog, model, quant, contextTokens, users, targetToks, profile, useDSpark, draftModel } = req;
+  const { catalog, model, quant, contextTokens, users, targetToks, profile, images, useDSpark, draftModel } = req;
+  // ASSUMPTION: для профиля embeddings скорость-гейт не применяем — метрика throughput, а не tok/s decode.
+  const speedGate = profile !== 'embeddings';
   const candidates: HardwareConfig[] = [];
   for (const combo of combos) {
     const full = computeFullMemory({
@@ -271,6 +275,8 @@ function pickMinConfigs(
       engine,
       contextTokens,
       users,
+      profile,
+      images,
       useDSpark,
       draftModel,
     });
@@ -288,7 +294,7 @@ function pickMinConfigs(
       full.fitPerGpu &&
       full.kvPoolGb > 0 &&
       full.maxParallel >= users &&
-      fullSpeedEstimate.tokPerSeq >= targetToks * 0.5;
+      (!speedGate || fullSpeedEstimate.tokPerSeq >= targetToks * 0.5);
 
     if (fullOk) {
       candidates.push(configFromFull('MIN', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
@@ -302,6 +308,8 @@ function pickMinConfigs(
       engine,
       contextTokens,
       users,
+      profile,
+      images,
       useDSpark,
       draftModel,
     });
@@ -317,7 +325,7 @@ function pickMinConfigs(
       useDSpark,
       draftModel,
     });
-    if (offload.maxParallel < users || offloadSpeed.tokPerSeq < targetToks * 0.5) continue;
+    if (offload.maxParallel < users || (speedGate && offloadSpeed.tokPerSeq < targetToks * 0.5)) continue;
     candidates.push(configFromOffload('MIN', combo, offload, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
@@ -337,7 +345,8 @@ function pickOptimalConfig(
   combos: Combo[],
   minVram: number,
 ): HardwareConfig | null {
-  const { catalog, model, quant, contextTokens, users, targetToks, profile, useDSpark, draftModel } = req;
+  const { catalog, model, quant, contextTokens, users, targetToks, profile, images, useDSpark, draftModel } = req;
+  const speedGate = profile !== 'embeddings';
   const candidates: HardwareConfig[] = [];
   for (const combo of combos) {
     if (totalPhysicalVramGb(combo.gpus) < minVram) continue;
@@ -348,6 +357,8 @@ function pickOptimalConfig(
       engine,
       contextTokens,
       users,
+      profile,
+      images,
       utilTarget: 0.9,
       useDSpark,
       draftModel,
@@ -365,7 +376,7 @@ function pickOptimalConfig(
       useDSpark,
       draftModel,
     });
-    if (speed.tokPerSeq < targetToks) continue;
+    if (speedGate && speed.tokPerSeq < targetToks) continue;
     candidates.push(configFromFull('OPTIMAL', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
@@ -385,7 +396,8 @@ function pickMaxConfig(
   combos: Combo[],
   optimal: HardwareConfig,
 ): HardwareConfig | null {
-  const { catalog, model, quant, users, targetToks, profile, useDSpark, draftModel } = req;
+  const { catalog, model, quant, users, targetToks, profile, images, useDSpark, draftModel } = req;
+  const speedGate = profile !== 'embeddings';
   const targetVram = optimal.physicalVramGb * 1.5;
   const targetParallel = Math.max(users * 2, optimal.maxParallel * 2);
   const scored: HardwareConfig[] = [];
@@ -400,6 +412,8 @@ function pickMaxConfig(
       engine,
       contextTokens: req.contextTokens,
       users,
+      profile,
+      images,
       utilTarget: 0.9,
       useDSpark,
       draftModel,
@@ -417,7 +431,7 @@ function pickMaxConfig(
       useDSpark,
       draftModel,
     });
-    if (speed.tokPerSeq < targetToks) continue;
+    if (speedGate && speed.tokPerSeq < targetToks) continue;
     scored.push(configFromFull('MAX', combo, full, engine, model, quant, profile, catalog, useDSpark, draftModel, req.dict ?? ru));
   }
 
@@ -444,6 +458,8 @@ function pickMaxConfig(
       engine,
       contextTokens: req.contextTokens,
       users,
+      profile,
+      images,
       utilTarget: 0.9,
       useDSpark,
       draftModel,

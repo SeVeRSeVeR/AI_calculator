@@ -269,3 +269,30 @@
     padding: 16px;
   }
 }
+/* Каталог моделей (интерактивный раздел помощи) */
+.models-panel { display: flex; flex-direction: column; gap: 12px; }
+.models-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.models-compare-hint { margin: 0; font-size: 12.5px; }
+.models-compare { margin-bottom: 4px; }
+.models-compare table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.models-compare th, .models-compare td { border: 1px solid var(--border, #2a3654); padding: 6px 8px; text-align: left; vertical-align: top; }
+.models-compare th:first-child, .models-compare td:first-child { color: #c3d0e2; font-weight: 600; white-space: nowrap; }
+.models-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.model-card { border: 1px solid var(--border, #2a3654); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: rgba(10, 18, 34, 0.5); }
+.model-card-head { display: flex; flex-direction: column; gap: 6px; }
+.model-card-head h4 { margin: 0; font-size: 14.5px; }
+.model-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.model-badge { font-size: 11px; border: 1px solid var(--border, #2a3654); border-radius: 999px; padding: 2px 8px; color: #c3d0e2; }
+.model-badge--modality { border-color: rgba(94, 234, 212, 0.5); color: #5eead4; }
+.model-card p { margin: 0; font-size: 13px; line-height: 1.5; }
+.model-meta { font-size: 12px; }
+.model-proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.model-proscons h5 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #c3d0e2; }
+.model-proscons ul { margin: 0; padding-left: 16px; font-size: 12.5px; }
+.model-links { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.model-links a { color: #5eead4; text-decoration: none; border-bottom: 1px dotted rgba(94, 234, 212, 0.5); }
+.model-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.model-compare-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #c3d0e2; cursor: pointer; }
+.help-nav-title--button { background: none; border: none; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.help-nav-title--button.active { color: #5eead4; }
+@media (max-width: 720px) { .model-proscons { grid-template-columns: 1fr; } }

@@ -235,7 +235,9 @@
       "status": "released",
       "release_year": 2025,
       "geometry_source": "https://huggingface.co/google/gemma-3-27b-it/blob/main/config.json",
-      "notes": "head_dim=256 берётся из config.json, не из hidden_size/n_heads."
+      "notes": "head_dim=256 берётся из config.json, не из hidden_size/n_heads.",
+      "modality": "multimodal",
+      "vision_encoder_gb": 1.3
     },
     {
       "id": "gemma-3-12b",
@@ -253,7 +255,9 @@
       "commercial_ok": true,
       "status": "released",
       "release_year": 2025,
-      "geometry_source": "https://huggingface.co/google/gemma-3-12b-it/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/google/gemma-3-12b-it/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 0.9
     },
     {
       "id": "gemma-3-4b",
@@ -271,7 +275,9 @@
       "commercial_ok": true,
       "status": "released",
       "release_year": 2025,
-      "geometry_source": "https://huggingface.co/google/gemma-3-4b-it/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/google/gemma-3-4b-it/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 0.5
     },
     {
       "id": "gemma-2-9b",
@@ -454,7 +460,9 @@
       "commercial_ok": true,
       "status": "released",
       "release_year": 2025,
-      "geometry_source": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 1.6
     },
     {
       "id": "llama-4-maverick",
@@ -472,7 +480,9 @@
       "commercial_ok": true,
       "status": "released",
       "release_year": 2025,
-      "geometry_source": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 2.2
     },
     {
       "id": "kimi-k2.6",
@@ -763,7 +773,9 @@
       "max_context": 262144,
       "license": "Apache-2.0",
       "commercial_ok": true,
-      "geometry_source": "https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 1.1
     },
     {
       "status": "released",
@@ -781,7 +793,9 @@
       "max_context": 262144,
       "license": "Apache-2.0",
       "commercial_ok": true,
-      "geometry_source": "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json"
+      "geometry_source": "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json",
+      "modality": "multimodal",
+      "vision_encoder_gb": 0.8
     },
     {
       "status": "released",
@@ -930,7 +944,9 @@
       "status": "released",
       "release_year": 2026,
       "geometry_source": "https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json",
-      "notes": "25 sliding-window слоёв (окно 1024) и 5 full-attention; KV-формула каталога консервативно считает все 30 слоёв. 128 routed-экспертов (top-8)."
+      "notes": "25 sliding-window слоёв (окно 1024) и 5 full-attention; KV-формула каталога консервативно считает все 30 слоёв. 128 routed-экспертов (top-8).",
+      "modality": "multimodal",
+      "vision_encoder_gb": 1
     },
     {
       "id": "gigachat3_lightning",
@@ -1026,6 +1042,90 @@
       "release_year": 2026,
       "geometry_source": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B-bf16/raw/main/config.json",
       "notes": "MLA: KV-кеш аппроксимируется как 1 KV-head × 576 (kv_lora_rank 512 + rope 64), по конвенции каталога (deepseek-v3). Гибрид gigachat4: 24 GatedDeltaNet + 8 DSA-слоёв; KV-формула каталога консервативно считает все 32 слоя. 192 routed + 1 shared, top-8; MTP + DFlash2. ЛИЦЕНЗИЯ некоммерческая: коммерческое использование весов запрещено. Точное число параметров HF: 38.3B."
+    },
+    {
+      "id": "qwen3-embedding-0.6b",
+      "name": "Qwen3-Embedding-0.6B",
+      "vendor": "Alibaba",
+      "family": "Qwen3-Embedding",
+      "moe": false,
+      "params_total_b": 0.6,
+      "params_active_b": 0.6,
+      "n_layers": 28,
+      "n_kv_heads": 8,
+      "head_dim": 128,
+      "max_context": 32768,
+      "license": "Apache-2.0",
+      "commercial_ok": true,
+      "status": "released",
+      "release_year": 2025,
+      "geometry_source": "config.json",
+      "modality": "embeddings",
+      "notes": "Лёгкие эмбеддинги для RAG и поиска; 32K контекст.",
+      "notes_en": "Lightweight embeddings for RAG and search; 32K context."
+    },
+    {
+      "id": "qwen3-embedding-8b",
+      "name": "Qwen3-Embedding-8B",
+      "vendor": "Alibaba",
+      "family": "Qwen3-Embedding",
+      "moe": false,
+      "params_total_b": 8,
+      "params_active_b": 8,
+      "n_layers": 36,
+      "n_kv_heads": 8,
+      "head_dim": 128,
+      "max_context": 32768,
+      "license": "Apache-2.0",
+      "commercial_ok": true,
+      "status": "released",
+      "release_year": 2025,
+      "geometry_source": "config.json",
+      "modality": "embeddings",
+      "notes": "Сильные многоязычные эмбеддинги, лидер MTEB 2025.",
+      "notes_en": "Strong multilingual embeddings, MTEB leader 2025."
+    },
+    {
+      "id": "bge-m3",
+      "name": "BGE-M3",
+      "vendor": "BAAI",
+      "family": "BGE",
+      "moe": false,
+      "params_total_b": 0.57,
+      "params_active_b": 0.57,
+      "n_layers": 24,
+      "n_kv_heads": 16,
+      "head_dim": 64,
+      "max_context": 8192,
+      "license": "MIT",
+      "commercial_ok": true,
+      "status": "released",
+      "release_year": 2024,
+      "geometry_source": "config.json",
+      "modality": "embeddings",
+      "notes": "Классика мультиязычного поиска: dense + sparse + colbert.",
+      "notes_en": "Classic multilingual retrieval: dense + sparse + colbert."
+    },
+    {
+      "id": "e5-large-v2",
+      "name": "E5-Large-v2",
+      "vendor": "Microsoft",
+      "family": "E5",
+      "moe": false,
+      "params_total_b": 0.34,
+      "params_active_b": 0.34,
+      "n_layers": 24,
+      "n_kv_heads": 16,
+      "head_dim": 64,
+      "max_context": 512,
+      "license": "MIT",
+      "commercial_ok": true,
+      "status": "released",
+      "release_year": 2024,
+      "geometry_source": "config.json",
+      "modality": "embeddings",
+      "notes": "Базовый English-эмбеддинг для RAG-пайплайнов.",
+      "notes_en": "Baseline English embedding for RAG pipelines."
     }
   ]
 }

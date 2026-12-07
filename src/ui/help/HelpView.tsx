@@ -4,6 +4,7 @@ import type { HelpBlock } from '../../content/help';
 import { useI18n } from '../../i18n/useI18n';
 import type { HelpRouteController } from '../../state/help';
 import { CodeBlock } from './CodeBlock';
+import { ModelsPanel } from './ModelsPanel';
 import './help.css';
 
 function entryAnchor(sectionId: string, entryId: string): string {
@@ -150,7 +151,18 @@ export function HelpView({ route }: HelpViewProps) {
             <nav className="help-nav" aria-label={content.title}>
               {sections.map((section) => (
                 <div className="help-nav-section" key={section.id}>
-                  <span className="help-nav-title">{section.title}</span>
+                  {section.interactive ? (
+                    <button
+                      type="button"
+                      className={`help-nav-title help-nav-title--button${activeSection?.id === section.id ? ' active' : ''}`}
+                      aria-current={activeSection?.id === section.id ? 'true' : undefined}
+                      onClick={() => route.navigate(section.id)}
+                    >
+                      {section.title}
+                    </button>
+                  ) : (
+                    <span className="help-nav-title">{section.title}</span>
+                  )}
                   {section.entries.map((entry) => (
                     <button
                       key={entry.id}
@@ -167,7 +179,15 @@ export function HelpView({ route }: HelpViewProps) {
             </nav>
 
             <article className="help-article">
-              {activeSection?.intro ? <p className="help-intro">{activeSection.intro}</p> : null}
+              {activeSection?.interactive ? (
+                <>
+                  {activeSection.intro ? <p className="help-intro">{activeSection.intro}</p> : null}
+                  <ModelsPanel onClose={route.close} />
+                </>
+              ) : null}
+              {activeSection?.intro && !activeSection.interactive ? (
+                <p className="help-intro">{activeSection.intro}</p>
+              ) : null}
               {activeEntry ? (
                 <section
                   id={entryAnchor(activeSection.id, activeEntry.id)}

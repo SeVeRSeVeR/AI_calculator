@@ -15,6 +15,7 @@ const FIELD_ELEMENT_IDS: Record<string, string> = {
   modelId: 'model',
   context: 'context-b',
   users: 'users-b',
+  images: 'images-b',
   targetToks: 'target-b',
   quantId: 'quant-b',
 };
@@ -197,6 +198,21 @@ export function ModeB() {
               hint={t.hints.users}
             />
           </div>
+
+          {/* Поле изображений показываем только для мультимодальных моделей. */}
+          {model?.modality === 'multimodal' ? (
+            <ValidatedInput
+              id="images-b"
+              label={t.labels.images}
+              value={b.images}
+              min={0}
+              max={32}
+              step={1}
+              onChange={(value) => setB({ images: value })}
+              error={visibleError('images', b.images)}
+              hint={t.hints.images}
+            />
+          ) : null}
 
           <ValidatedInput
             id="target-b"

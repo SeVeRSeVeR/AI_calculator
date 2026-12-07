@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getHelpContent, searchHelp } from '../src/content/help';
 import type { HelpBlock } from '../src/content/help';
+import { getModelsGuides } from '../src/content/models';
 import { buildHelpHash, parseHash } from '../src/state/help';
+import { catalog } from './fixtures';
 
 function allBlocks(content: ReturnType<typeof getHelpContent>): HelpBlock[] {
   return content.sections.flatMap((section) => section.entries.flatMap((entry) => entry.blocks));
@@ -31,9 +33,10 @@ describe('модуль «Помощь»', () => {
       }));
 
     expect(shape(en)).toEqual(shape(ru));
-    expect(ru.sections.length).toBe(4);
+    expect(ru.sections.length).toBe(5);
     for (const section of ru.sections) {
       expect(section.title.trim()).not.toBe('');
+      if (section.interactive) continue;
       expect(section.entries.length).toBeGreaterThan(0);
       for (const entry of section.entries) {
         expect(entry.title.trim(), `запись ${section.id}/${entry.id} без заголовка`).not.toBe('');
@@ -90,8 +93,10 @@ describe('модуль «Помощь»', () => {
     const deployFound = bySection.find((s) => s.id === 'deploy');
     expect(deployFound?.entries).toHaveLength(deploySection.entries.length);
 
-    // Пустой результат.
-    expect(searchHelp(content, 'zzz-запрос-которого-нет')).toHaveLength(0);
+    // Пустой результат: остаются только интерактивные разделы — их UI фильтрует сам.
+    const empty = searchHelp(content, 'zzz-запрос-которого-нет');
+    expect(empty).toHaveLength(1);
+    expect(empty[0].id).toBe('models');
   });
 
   it('38. Английский контент реально переводится (заголовки разделов отличаются)', () => {
@@ -102,7 +107,42 @@ describe('модуль «Помощь»', () => {
       if (ru.sections[i].title === 'FAQ') continue;
       expect(en.sections[i].title).not.toBe(ru.sections[i].title);
     }
-    expect(getHelpContent('ru').sections[0].title).toBe('Как выбрать');
-    expect(getHelpContent('en').sections[0].title).toBe('How to choose');
+    const chooseRu = ru.sections.find((section) => section.id === 'choose')!;
+    const chooseEn = en.sections.find((section) => section.id === 'choose')!;
+    expect(chooseRu.title).toBe('Как выбрать');
+    expect(chooseEn.title).toBe('How to choose');
+  });
+
+  it('39. Гиды по моделям: паритет RU/EN, валидные теги, покрытие каталога', () => {
+    const ruGuides = getModelsGuides('ru');
+    const enGuides = getModelsGuides('en');
+    expect(ruGuides.length).toBeGreaterThan(50);
+    expect(new Set(enGuides.map((guide) => guide.id))).toEqual(new Set(ruGuides.map((guide) => guide.id)));
+
+    const tasks = new Set(['code', 'agents', 'reasoning', 'chat', 'multimodal', 'embeddings', 'draft']);
+    for (const guide of ruGuides) {
+      expect(guide.tasks.length, guide.id).toBeGreaterThan(0);
+      for (const task of guide.tasks) expect(tasks.has(task), `${guide.id}: ${task}`).toBe(true);
+      expect(guide.summary.trim(), guide.id).not.toBe('');
+      expect(guide.pros.length, guide.id).toBeGreaterThan(0);
+      expect(guide.cons.length, guide.id).toBeGreaterThan(0);
+    }
+    for (const guide of enGuides) expect(guide.summary.trim(), guide.id).not.toBe('');
+
+    // Каждый модель каталога имеет гид.
+    for (const model of catalog.models) {
+      expect(ruGuides.some((guide) => guide.id === model.id), model.id).toBe(true);
+    }
+  });
+
+  it('40. Интерактивный раздел «модели»: виден при любом поиске, роутится по хэшу', () => {
+    for (const locale of ['ru', 'en'] as const) {
+      const content = getHelpContent(locale);
+      const models = content.sections.find((section) => section.id === 'models');
+      expect(models?.interactive).toBe(true);
+      expect(models?.entries).toHaveLength(0);
+      expect(searchHelp(content, 'zzz').map((section) => section.id)).toContain('models');
+    }
+    expect(parseHash('#help/models')).toEqual({ open: true, section: 'models', entry: null });
   });
 });

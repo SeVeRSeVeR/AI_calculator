@@ -29,6 +29,7 @@ const FIELD_ELEMENT_IDS: Record<string, string> = {
   gpuCount: 'gpu-count',
   context: 'context',
   users: 'users',
+  images: 'images',
   utilTarget: 'util',
   targetToks: 'target-a',
   engineId: 'engine',
@@ -269,7 +270,9 @@ export function ModeA() {
                   <option key={profile} value={profile}>{t.profiles[profile]}</option>
                 ))}
               </select>
-              <p className="field-hint">{t.hints.profile}</p>
+              <p className="field-hint">
+                {a.profile === 'embeddings' ? t.hints.imagesEmbeddings : t.hints.profile}
+              </p>
             </div>
           </div>
 
@@ -297,6 +300,19 @@ export function ModeA() {
               hint={t.hints.users}
             />
           </div>
+
+          <ValidatedInput
+            id="images"
+            label={t.labels.images}
+            value={a.images}
+            min={0}
+            max={32}
+            step={1}
+            onChange={(value) => setA({ images: value })}
+            error={visibleError('images', a.images)}
+            hint={t.hints.images}
+          />
+
           <div className="chips" aria-label={t.hints.contextQuickAria}>
             {[4096, 8192, 32768, 131072, 1048576].map((value) => (
               <button

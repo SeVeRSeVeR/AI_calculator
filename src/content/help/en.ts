@@ -12,6 +12,13 @@ export const helpEn: HelpContent = {
   resultsCount: (count: number) => `Sections found: ${count}`,
   sections: [
     {
+      id: 'models',
+      title: 'Model catalog',
+      intro: 'Model directions, pros and cons, links and open benchmarks; filters and comparison.',
+      interactive: true,
+      entries: [],
+    },
+    {
       id: 'choose',
       title: 'How to choose',
       intro: 'Short answers to the questions that arise before the first calculation.',

@@ -24,12 +24,26 @@ export const DSPARK_SPEEDUP_DEFAULT = 1.5;
 
 // ASSUMPTION: профили нагрузки влияют на целевой tok/s и на эффективность батчинга.
 // Названия профилей — в словарях i18n (profiles.*).
-export const PROFILE_SETTINGS: Record<Profile, { targetToks: number; batchMultiplier: number }> = {
-  chat: { targetToks: 15, batchMultiplier: 1.0 },
-  rag: { targetToks: 25, batchMultiplier: 0.95 },
-  code: { targetToks: 20, batchMultiplier: 0.9 },
-  batch: { targetToks: 40, batchMultiplier: 1.05 },
+// kv: нужен ли KV-кеш в расчёте (embeddings-профиль не генерирует токены).
+export const PROFILE_SETTINGS: Record<
+  Profile,
+  { targetToks: number; batchMultiplier: number; kv: boolean }
+> = {
+  chat: { targetToks: 15, batchMultiplier: 1.0, kv: true },
+  rag: { targetToks: 25, batchMultiplier: 0.95, kv: true },
+  code: { targetToks: 20, batchMultiplier: 0.9, kv: true },
+  batch: { targetToks: 40, batchMultiplier: 1.05, kv: true },
+  // ASSUMPTION: агент кода = профиль code + overhead на tool-calling (чуть ниже цель).
+  agent: { targetToks: 18, batchMultiplier: 0.9, kv: true },
+  // ASSUMPTION: reasoning-модели генерируют длинные цепочки рассуждений; цель ниже.
+  reasoning: { targetToks: 12, batchMultiplier: 0.95, kv: true },
+  // ASSUMPTION: эмбеддинги не генерируют токены: без KV-кеша, цель — токенов/с «обработки»,
+  // батч эффективнее (prefill-нагруженная работа).
+  embeddings: { targetToks: 400, batchMultiplier: 1.15, kv: false },
 };
+
+// ASSUMPTION: типовое изображение (1024×1024, tile 768) ≈ 1024 vision-токенов в контексте.
+export const VISION_TOKENS_PER_IMAGE = 1024;
 
 export const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -57,9 +71,15 @@ export function utilTargetFor(engine: Engine, override?: number): number {
   return clamp(override ?? engine.default_util_target, 0.5, 1);
 }
 
-/** §4.2. Для MoE всегда params_total_b. */
+/** §4.2. Для MoE всегда params_total_b; для VLM добавляем vision-энкодер. */
 export function weightsGb(model: Model, quant: Quantization): number {
-  return model.params_total_b * quant.bytes_per_param * WEIGHTS_MULTIPLIER;
+  const vision = model.modality === 'multimodal' ? model.vision_encoder_gb ?? 0 : 0;
+  return model.params_total_b * quant.bytes_per_param * WEIGHTS_MULTIPLIER + vision;
+}
+
+/** Токенов, которые изображения добавляют в контекст мультимодальной модели. */
+export function imageContextTokens(model: Model, images?: number): number {
+  return model.modality === 'multimodal' ? (images ?? 0) * VISION_TOKENS_PER_IMAGE : 0;
 }
 
 /** DSpark draft-модель для целевой модели (по dspark_target_models). */
@@ -143,6 +163,10 @@ export interface MemoryInput {
   engine: Engine;
   contextTokens: number;
   users: number;
+  /** Профиль нагрузки; по умолчанию chat (старые вызовы без профиля). */
+  profile?: Profile;
+  /** Изображений в запросе (учитываются только для мультимодальных моделей). */
+  images?: number;
   utilTarget?: number;
   useDSpark?: boolean;
   draftModel?: Model | null;
@@ -175,7 +199,9 @@ export interface FullMemoryResult {
 export function computeFullMemory(input: MemoryInput): FullMemoryResult {
   const { gpus, model, quant, engine, users } = input;
   const gpuCount = gpus.length;
-  const contextTokens = effectiveContext(model, input.contextTokens);
+  const contextTokens = effectiveContext(model, input.contextTokens + imageContextTokens(model, input.images));
+  // KV-кеш нужен всем профилям кроме embeddings и моделей-эмбеддингов.
+  const kvEnabled = PROFILE_SETTINGS[input.profile ?? 'chat'].kv && model.modality !== 'embeddings';
   const utilTarget = utilTargetFor(engine, input.utilTarget);
   const vramPerGpuGb = gpuCount > 0 ? gpuCount > 0 ? minGpuVramGb(gpus) : 0 : 0;
   const vramPhysicalGb = totalPhysicalVramGb(gpus);
@@ -184,7 +210,7 @@ export function computeFullMemory(input: MemoryInput): FullMemoryResult {
     ? dsparkDraftWeightsGb(input.draftModel, quant)
     : 0;
   const weights = weightsGb(model, quant) + draftWeights;
-  const perToken = kvPerTokenGb(model, quant);
+  const perToken = kvEnabled ? kvPerTokenGb(model, quant) : 0;
   const kvRequired = perToken * contextTokens * users;
   const overhead = overheadGb(gpuCount, engine);
   const workspace = workspaceGb(vramTotalGb);
@@ -194,8 +220,10 @@ export function computeFullMemory(input: MemoryInput): FullMemoryResult {
   const perGpu = gpuCount > 0 ? weights / gpuCount + kvPool / gpuCount + CUDA_CONTEXT_GB + nccl : Infinity;
   const fitPerGpu = gpuCount > 0 && perGpu <= vramPerGpuGb + 1e-9;
   const spareRatio = vramTotalGb > 0 ? kvPool / vramTotalGb : 0;
-  const maxParallel =
-    kvPool <= 0 || perToken <= 0 || contextTokens <= 0
+  // Без KV-кеша параллелизм не ограничен памятью под KV: считаем пользователей.
+  const maxParallel = !kvEnabled
+    ? Math.max(1, users)
+    : kvPool <= 0 || contextTokens <= 0
       ? 0
       : Math.floor(kvPool / (perToken * contextTokens));
 
@@ -251,7 +279,8 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const { gpus, model, quant, engine, users } = input;
   if (!engine.offload_supported || gpus.length === 0) return null;
 
-  const contextTokens = effectiveContext(model, input.contextTokens);
+  const contextTokens = effectiveContext(model, input.contextTokens + imageContextTokens(model, input.images));
+  const kvEnabled = PROFILE_SETTINGS[input.profile ?? 'chat'].kv && model.modality !== 'embeddings';
   const utilTarget = utilTargetFor(engine, input.utilTarget);
   const gpuCount = gpus.length;
   const vramTotal = totalPhysicalVramGb(gpus) * utilTarget;
@@ -259,7 +288,7 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
     ? dsparkDraftWeightsGb(input.draftModel, quant)
     : 0;
   const weights = weightsGb(model, quant) + draftWeights;
-  const perToken = kvPerTokenGb(model, quant);
+  const perToken = kvEnabled ? kvPerTokenGb(model, quant) : 0;
   const kvRequired = perToken * contextTokens * users;
   const overhead = overheadGb(gpuCount, engine);
   const workspace = workspaceGb(vramTotal);
@@ -275,8 +304,11 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
   const offloadRatio = weights > 0 ? weightsOffloaded / weights : 0;
 
   const kvPool = vramTotal - weightsOnGpu - overhead - workspace;
-  const maxParallel =
-    kvPool <= 0 || perToken <= 0 ? 0 : Math.floor(kvPool / (perToken * contextTokens));
+  const maxParallel = !kvEnabled
+    ? Math.max(1, users)
+    : kvPool <= 0 || contextTokens <= 0
+      ? 0
+      : Math.floor(kvPool / (perToken * contextTokens));
 
   const interconnect = interconnectOf(gpus);
   const nccl = ncclBufferGb(gpuCount, engine, interconnect);
@@ -290,7 +322,7 @@ export function computeOffloadMemory(input: MemoryInput): OffloadResult | null {
     offloadRatio <= MAX_OFFLOAD_RATIO &&
     fitPerGpu &&
     maxParallel >= users &&
-    kvRequired > 0 &&
+    (!kvEnabled || kvRequired > 0) &&
     vramUsed <= totalPhysicalVramGb(gpus) + 1e-9;
 
   return {

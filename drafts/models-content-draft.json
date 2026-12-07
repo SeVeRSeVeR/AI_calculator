@@ -1,0 +1,1597 @@
+{
+  "llama-3.1-8b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Универсальная ассистент-модель Meta на 8B параметров с контекстом 128K. Хороший баланс качества и скорости для локального запуска.",
+    "summary_en": "Meta's versatile 8B assistant with a 128K context window. A good balance of quality and speed for local use.",
+    "pros_ru": [
+      "Легко помещается в 8-10 ГБ VRAM в 4-bit",
+      "Большая поддержка в llama.cpp, vLLM и SGLang",
+      "Контекст 128K покрывает большинство задач"
+    ],
+    "pros_en": [
+      "Fits easily in 8-10 GB of VRAM at 4-bit",
+      "Wide support in llama.cpp, vLLM and SGLang",
+      "128K context covers most tasks"
+    ],
+    "cons_ru": [
+      "Лицензия Llama Community ограничивает крупные продукты",
+      "Уступает 70B-моделям в сложных рассуждениях",
+      "Только текст, без поддержки изображений"
+    ],
+    "cons_en": [
+      "Llama Community license restricts large-scale products",
+      "Trails 70B models on complex reasoning",
+      "Text-only, no image support"
+    ]
+  },
+  "llama-3.3-70b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Флагманская dense-модель Meta на 70B с контекстом 128K. Качество близко к передовым открытым моделям, но нужно серьёзное железо.",
+    "summary_en": "Meta's flagship 70B dense model with 128K context. Quality near the top of open models, but it demands serious hardware.",
+    "pros_ru": [
+      "Качество уровня флагманов среди открытых моделей",
+      "Контекст 128K и зрелая поддержка фреймворков"
+    ],
+    "pros_en": [
+      "Frontier-class quality among open models",
+      "128K context with mature framework support"
+    ],
+    "cons_ru": [
+      "Нужно 40+ ГБ VRAM в 4-bit, типичен мультиGPU",
+      "Dense-архитектура: медленный инференс на одном GPU",
+      "Лицензия Llama Community с ограничениями"
+    ],
+    "cons_en": [
+      "Needs 40+ GB VRAM at 4-bit, multi-GPU setups typical",
+      "Dense design: slow inference on a single GPU",
+      "Llama Community license with usage restrictions"
+    ]
+  },
+  "llama-3.2-3b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Компактная модель Meta на 3B с приёмом изображений и контекстом 128K. Для быстрых локальных сценариев на слабом железе.",
+    "summary_en": "Meta's compact 3B model with image input and 128K context. For fast local scenarios on modest hardware.",
+    "pros_ru": [
+      "Запускается на 4-6 ГБ VRAM и даже на CPU",
+      "Vision и контекст 128K в очень маленьком размере",
+      "Высокая скорость генерации"
+    ],
+    "pros_en": [
+      "Runs on 4-6 GB VRAM and even on CPU",
+      "Vision and 128K context at a very small size",
+      "High generation speed"
+    ],
+    "cons_ru": [
+      "Качество рассуждений и кода ограничено размером",
+      "Vision подходит только для простых сценариев"
+    ],
+    "cons_en": [
+      "Reasoning and coding quality limited by model size",
+      "Vision suited to simple scenarios only"
+    ]
+  },
+  "llama-3.1-405b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Самая большая открытая dense-модель Meta. Качество близко к закрытым флагманам, но локальный запуск требует дата-центрального кластера.",
+    "summary_en": "Meta's largest open dense model. Quality near closed flagships, but local hosting needs data-center class hardware.",
+    "pros_ru": [
+      "Одно из лучших качеств среди открытых моделей",
+      "Контекст 128K"
+    ],
+    "pros_en": [
+      "One of the best qualities among open models",
+      "128K context window"
+    ],
+    "cons_ru": [
+      "Сотни ГБ VRAM: нужен кластер из нескольких серверов",
+      "Dense-модель: инференс дорогой и медлительный",
+      "Лицензия Llama Community с ограничениями"
+    ],
+    "cons_en": [
+      "Hundreds of GB of VRAM: needs a multi-server cluster",
+      "Dense design makes inference costly and slow",
+      "Llama Community license with restrictions"
+    ]
+  },
+  "qwen3-8b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Dense-модель Qwen3 на 8B с режимами thinking и non-thinking под Apache-2.0. Отличный универсал для локального ассистента.",
+    "summary_en": "Dense Qwen3 8B with thinking and non-thinking modes under Apache-2.0. A great all-rounder for a local assistant.",
+    "pros_ru": [
+      "Apache-2.0: свободное коммерческое использование",
+      "Режим размышления повышает качество логики",
+      "Лёгкая: 6-8 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "Apache-2.0: free commercial use",
+      "Thinking mode boosts reasoning quality",
+      "Lightweight: 6-8 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Контекст ограничен 40K токенов",
+      "Уступает MoE-моделям по скорости инференса",
+      "Знания уступают большим моделям"
+    ],
+    "cons_en": [
+      "Context capped at 40K tokens",
+      "Slower than MoE counterparts at inference",
+      "Knowledge trails larger models"
+    ]
+  },
+  "qwen3-14b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Dense-модель Qwen3 на 14B с режимами thinking и non-thinking. Заметно умнее 8B-варианта при умеренных требованиях к железу.",
+    "summary_en": "Dense Qwen3 14B with thinking and non-thinking modes. Noticeably smarter than the 8B at moderate hardware demands.",
+    "pros_ru": [
+      "Apache-2.0 и зрелая поддержка в llama.cpp и vLLM",
+      "Хорошее качество рассуждений для своего размера",
+      "Около 10-12 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "Apache-2.0 with mature llama.cpp and vLLM support",
+      "Strong reasoning for its size",
+      "About 10-12 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Контекст 40K мал для длинных документов",
+      "Требует больше VRAM, чем вариант 8B"
+    ],
+    "cons_en": [
+      "40K context is small for long documents",
+      "Needs more VRAM than the 8B variant"
+    ]
+  },
+  "qwen3-32b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Dense-модель Qwen3 на 32B: одно из лучших открытых решений для рассуждений и кода. Контекст ограничен 40K.",
+    "summary_en": "Dense Qwen3 32B: one of the best open options for reasoning and coding. Context capped at 40K.",
+    "pros_ru": [
+      "Высокое качество логики и кода среди dense-моделей",
+      "Apache-2.0 и полная поддержка фреймворков",
+      "Около 20 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "High logic and coding quality among dense models",
+      "Apache-2.0 with full framework support",
+      "About 20 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Контекст 40K — оговорка для длинных задач",
+      "Dense-модель: на одном GPU инференс небыстрый"
+    ],
+    "cons_en": [
+      "40K context is a caveat for long tasks",
+      "Dense model: not fast on a single GPU"
+    ]
+  },
+  "qwen2.5-coder-32b": {
+    "tasks": [
+      "code",
+      "agents"
+    ],
+    "summary_ru": "Специализированная кодинг-модель Qwen2.5 Coder 32B. Один из сильнейших открытых вариантов для кода и tool-calling.",
+    "summary_en": "Specialized Qwen2.5 Coder 32B coding model. One of the strongest open options for code and tool calling.",
+    "pros_ru": [
+      "Отличное качество кода и автодополнения",
+      "Хорош в function calling и агентных сценариях",
+      "Apache-2.0 и широчайшая поддержка"
+    ],
+    "pros_en": [
+      "Excellent code quality and completion",
+      "Good at function calling and agentic scenarios",
+      "Apache-2.0 with wide support"
+    ],
+    "cons_ru": [
+      "Контекст 32K ограничивает большие репозитории",
+      "32B dense требует около 20 ГБ VRAM в 4-bit",
+      "Устарела по сравнению с новыми поколениями"
+    ],
+    "cons_en": [
+      "32K context limits large repositories",
+      "32B dense needs about 20 GB VRAM at 4-bit",
+      "Outdated versus newer generations"
+    ]
+  },
+  "qwen2.5-72b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Флагманская dense-модель Qwen2.5 на 72B. Качество выше среднего по открытым моделям, но лицензия исследовательская.",
+    "summary_en": "Flagship dense Qwen2.5 72B. Quality above the open-model average, but the license is research-only.",
+    "pros_ru": [
+      "Одно из лучших качеств среди dense-моделей 2024 года",
+      "Поддержка в vLLM, llama.cpp и SGLang"
+    ],
+    "pros_en": [
+      "One of the best qualities among dense 2024 models",
+      "Supported by vLLM, llama.cpp and SGLang"
+    ],
+    "cons_ru": [
+      "Некоммерческая лицензия: ограничения для продукта",
+      "Около 40 ГБ VRAM в 4-bit, нужен серьёзный сервер",
+      "Контекст 32K мал для флагмана"
+    ],
+    "cons_en": [
+      "Non-commercial license restricts product use",
+      "About 40 GB VRAM at 4-bit, needs a serious server",
+      "32K context is small for a flagship"
+    ]
+  },
+  "qwen3-30b-a3b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Лёгкая MoE-модель Qwen3: 30B параметров всего, активных лишь 3B. Быстрый инференс при качествах 8B-14B класса.",
+    "summary_en": "Lightweight Qwen3 MoE: 30B total but only 3B active. Fast inference with 8B-to-14B class quality.",
+    "pros_ru": [
+      "Всего 3B активных параметров: быстрая генерация",
+      "Apache-2.0 и поддержка во всех фреймворках",
+      "Хорошее качество для своего класса"
+    ],
+    "pros_en": [
+      "Only 3B active params: fast generation",
+      "Apache-2.0 with support in all frameworks",
+      "Good quality for its class"
+    ],
+    "cons_ru": [
+      "Веса 30B требуют около 18-20 ГБ VRAM в 4-bit",
+      "Контекст 40K ограничен",
+      "Качество уступает dense-32B в сложных задачах"
+    ],
+    "cons_en": [
+      "30B weights need about 18-20 GB VRAM at 4-bit",
+      "40K context is limited",
+      "Quality trails dense 32B on hard tasks"
+    ]
+  },
+  "qwen3-235b-a22b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Флагманская MoE-модель Qwen3: 235B всего, 22B активных, контекст 128K. Качество уровня закрытых флагманов.",
+    "summary_en": "Flagship Qwen3 MoE: 235B total, 22B active, 128K context. Quality near closed flagships.",
+    "pros_ru": [
+      "Топовые рассуждения и код среди открытых моделей",
+      "Apache-2.0 и контекст 128K",
+      "Разумная скорость для MoE такого размера"
+    ],
+    "pros_en": [
+      "Top-tier reasoning and coding among open models",
+      "Apache-2.0 with 128K context",
+      "Reasonable speed for a MoE of this size"
+    ],
+    "cons_ru": [
+      "Веса требуют 120+ ГБ VRAM в 4-bit",
+      "Для локального запуска нужен серверный класс",
+      "Большой расход памяти из-за MoE-структуры"
+    ],
+    "cons_en": [
+      "Weights need 120+ GB VRAM at 4-bit",
+      "Local hosting requires server-class hardware",
+      "Heavy memory footprint from the MoE structure"
+    ]
+  },
+  "qwen3-next-80b-a3b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "MoE-модель Qwen3-Next на гибридной архитектуре attention: 80B всего, 3B активных и контекст 256K. Быстра на длинном контексте.",
+    "summary_en": "Qwen3-Next MoE on a hybrid attention design: 80B total, 3B active, 256K context. Fast on long contexts.",
+    "pros_ru": [
+      "Контекст 256K: работает с длинными документами",
+      "Активные 3B: высокая скорость генерации",
+      "Apache-2.0, поддержка в vLLM и SGLang"
+    ],
+    "pros_en": [
+      "256K context handles long documents",
+      "3B active: high generation speed",
+      "Apache-2.0 with vLLM and SGLang support"
+    ],
+    "cons_ru": [
+      "Веса 80B: около 45-50 ГБ VRAM в 4-bit",
+      "Гибридная архитектура требует свежих версий движков",
+      "Качество уступает 235B-флагману"
+    ],
+    "cons_en": [
+      "80B weights: about 45-50 GB VRAM at 4-bit",
+      "Hybrid architecture needs recent engine versions",
+      "Quality trails the 235B flagship"
+    ]
+  },
+  "gemma-3-27b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Флагманская мультимодальная модель Google Gemma 3: текст и изображения, контекст 128K. Один из лучших открытых vision-ассистентов.",
+    "summary_en": "Google's flagship Gemma 3 multimodal model: text and images with 128K context. One of the best open vision assistants.",
+    "pros_ru": [
+      "Vision высокого качества для открытых моделей",
+      "Контекст 128K",
+      "Поддержка в llama.cpp, vLLM и Ollama"
+    ],
+    "pros_en": [
+      "High-quality vision among open models",
+      "128K context window",
+      "Supported in llama.cpp, vLLM and Ollama"
+    ],
+    "cons_ru": [
+      "Около 16-18 ГБ VRAM в 4-bit: нужен хороший GPU",
+      "Большой head_dim раздувает KV-кеш",
+      "Лицензия Gemma Terms of Use с ограничениями"
+    ],
+    "cons_en": [
+      "About 16-18 GB VRAM at 4-bit: needs a good GPU",
+      "Large head_dim inflates the KV cache",
+      "Gemma Terms of Use carry restrictions"
+    ]
+  },
+  "gemma-3-12b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Средняя мультимодальная модель Gemma 3: vision и текст при примерно 8 ГБ VRAM в 4-bit. Отличный вариант для одного GPU.",
+    "summary_en": "Mid-size Gemma 3 multimodal model: vision and text at about 8 GB VRAM in 4-bit. A great single-GPU option.",
+    "pros_ru": [
+      "Компактная: влезает в 8-10 ГБ VRAM",
+      "Vision и контекст 128K",
+      "Приличное качество рассуждений для размера"
+    ],
+    "pros_en": [
+      "Compact: fits in 8-10 GB VRAM",
+      "Vision with 128K context",
+      "Decent reasoning for its size"
+    ],
+    "cons_ru": [
+      "Большой head_dim раздувает KV-кеш на длинном контексте",
+      "Уступает 27B по глубине понимания"
+    ],
+    "cons_en": [
+      "Large head_dim inflates the KV cache on long context",
+      "Trails 27B in depth of understanding"
+    ]
+  },
+  "gemma-3-4b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Самая маленькая модель Gemma 3 с поддержкой vision. Для слабых машин и быстрых мультимодальных сценариев.",
+    "summary_en": "The smallest Gemma 3 model with vision support. For modest machines and quick multimodal scenarios.",
+    "pros_ru": [
+      "Всего около 3-4 ГБ VRAM в 4-bit",
+      "Vision в очень маленьком размере",
+      "Высокая скорость на CPU и GPU"
+    ],
+    "pros_en": [
+      "Only about 3-4 GB VRAM at 4-bit",
+      "Vision at a very small size",
+      "Fast on both CPU and GPU"
+    ],
+    "cons_ru": [
+      "Качество ответа ограничено размером модели",
+      "Большой head_dim раздувает KV-кеш",
+      "Контекст 128K нереален на малом GPU"
+    ],
+    "cons_en": [
+      "Answer quality limited by model size",
+      "Large head_dim inflates the KV cache",
+      "128K context unrealistic on a small GPU"
+    ]
+  },
+  "gemma-2-9b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Модель предыдущего поколения Gemma 2 на 9B: только текст, контекст всего 8K. Устарела, но быстра и лёгка.",
+    "summary_en": "Previous-generation Gemma 2 9B: text-only, just 8K context. Outdated but fast and light.",
+    "pros_ru": [
+      "Лёгкая: около 6 ГБ VRAM в 4-bit",
+      "Хорошее качество текста для 9B",
+      "Отличная оптимизация в llama.cpp"
+    ],
+    "pros_en": [
+      "Lightweight: about 6 GB VRAM at 4-bit",
+      "Good text quality for 9B",
+      "Excellent llama.cpp optimization"
+    ],
+    "cons_ru": [
+      "Контекст 8K критически мал",
+      "Нет мультимодальности",
+      "Устаревшее поколение, обгоняется новыми"
+    ],
+    "cons_en": [
+      "8K context is critically small",
+      "No multimodality",
+      "Legacy generation, outpaced by newer models"
+    ]
+  },
+  "mistral-small-3.2-24b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Мультимодальная модель Mistral Small 3.2 на 24B с контекстом 128K и Apache-2.0. Быстрый ассистент с vision.",
+    "summary_en": "Mistral Small 3.2 24B multimodal model with 128K context under Apache-2.0. A fast vision-capable assistant.",
+    "pros_ru": [
+      "Apache-2.0: полная свобода использования",
+      "Vision, 128K контекст и tool-calling",
+      "Около 14-16 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "Apache-2.0: fully free to use",
+      "Vision, 128K context and tool calling",
+      "About 14-16 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Качество рассуждений уступает большим моделям",
+      "Слабее в коде, чем кодинг-модели"
+    ],
+    "cons_en": [
+      "Reasoning quality trails larger models",
+      "Weaker at code than dedicated coding models"
+    ]
+  },
+  "mistral-nemo-12b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Совместная модель Mistral и NVIDIA на 12B с контекстом 128K и Apache-2.0. Крепкий средний ассистент.",
+    "summary_en": "A joint Mistral and NVIDIA 12B model with 128K context under Apache-2.0. A solid mid-size assistant.",
+    "pros_ru": [
+      "Apache-2.0 и 128K контекст",
+      "Хорошо оптимизирована под 12B-класс",
+      "Около 8 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "Apache-2.0 with 128K context",
+      "Well optimized for the 12B class",
+      "About 8 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Качество уступает современным 20B+ моделям",
+      "Меньше агентных пресетов, чем у Mistral Small"
+    ],
+    "cons_en": [
+      "Quality trails modern 20B+ models",
+      "Fewer agentic presets than Mistral Small"
+    ]
+  },
+  "phi-3-medium-14b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Dense-модель Microsoft Phi-3 на 14B с контекстом 128K и лицензией MIT. Сильна в рассуждениях для своего класса.",
+    "summary_en": "Microsoft Phi-3 dense 14B with 128K context under MIT. Strong at reasoning for its class.",
+    "pros_ru": [
+      "Лицензия MIT: полная свобода",
+      "Хорошие рассуждения для 14B",
+      "Контекст 128K при компактном размере"
+    ],
+    "pros_en": [
+      "MIT license: fully free to use",
+      "Strong reasoning for 14B",
+      "128K context at a compact size"
+    ],
+    "cons_ru": [
+      "Поколение 2024 года, обгоняется новыми",
+      "Около 10 ГБ VRAM в 4-bit",
+      "Слабый tool-calling и агентные сценарии"
+    ],
+    "cons_en": [
+      "2024 generation, outpaced by newer models",
+      "About 10 GB VRAM at 4-bit",
+      "Weak tool calling and agentic scenarios"
+    ]
+  },
+  "mixtral-8x7b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Первая широко известная MoE-модель: 47B всего, 13B активных, контекст 32K. Классика, но уже устарела.",
+    "summary_en": "The first widely known MoE model: 47B total, 13B active, 32K context. A classic, now dated.",
+    "pros_ru": [
+      "Активные 13B: быстрая генерация",
+      "Apache-2.0 и огромная база квантов и тулзов",
+      "Влезает в 24-26 ГБ VRAM в 4-bit"
+    ],
+    "pros_en": [
+      "13B active: fast generation",
+      "Apache-2.0 with a huge quant and tool ecosystem",
+      "Fits in about 24-26 GB VRAM at 4-bit"
+    ],
+    "cons_ru": [
+      "Контекст 32K мал",
+      "Качество устарело относительно моделей 2025+",
+      "Нет tool-calling из коробки"
+    ],
+    "cons_en": [
+      "32K context is small",
+      "Quality outdated versus 2025+ models",
+      "No built-in tool calling"
+    ]
+  },
+  "mixtral-8x22b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Большая MoE-модель Mistral: 141B всего, 39B активных, контекст 64K. Требовательна к памяти.",
+    "summary_en": "Mistral's large MoE model: 141B total, 39B active, 64K context. Demanding on memory.",
+    "pros_ru": [
+      "Хорошее качество текста для MoE своего времени",
+      "Apache-2.0",
+      "Активные 39B дают приличную скорость"
+    ],
+    "pros_en": [
+      "Good text quality for its MoE era",
+      "Apache-2.0 license",
+      "39B active params keep speed decent"
+    ],
+    "cons_ru": [
+      "Веса 141B: 75+ ГБ VRAM в 4-bit",
+      "Медленнее на длинном контексте из-за KV-кеша",
+      "Покинутое поколение Mistral"
+    ],
+    "cons_en": [
+      "141B weights: 75+ GB VRAM at 4-bit",
+      "Slower on long context due to KV cache",
+      "Retired Mistral generation"
+    ]
+  },
+  "deepseek-v3": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Первая открытая MoE-модель DeepSeek уровня закрытых флагманов: 671B всего, 37B активных, компактный MLA-кеш.",
+    "summary_en": "DeepSeek's first open MoE model at closed-flagship level: 671B total, 37B active, compact MLA cache.",
+    "pros_ru": [
+      "Качество кода и рассуждений уровня флагманов",
+      "MLA-кеш компактен даже на длинном контексте",
+      "Активные 37B: терпимая скорость для MoE"
+    ],
+    "pros_en": [
+      "Flagship-level coding and reasoning quality",
+      "MLA keeps the KV cache compact on long context",
+      "37B active: decent speed for a MoE"
+    ],
+    "cons_ru": [
+      "Веса 671B: 350+ ГБ в fp8, нужен сервер",
+      "MLA-реализация требует поддержки в движке",
+      "Специфическая лицензия DeepSeek вместо Apache"
+    ],
+    "cons_en": [
+      "671B weights: 350+ GB in fp8, needs a server",
+      "MLA implementation requires engine support",
+      "Tailored DeepSeek license rather than Apache"
+    ]
+  },
+  "deepseek-v4-flash": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Лёгкая MoE-модель DeepSeek V4: 284B всего, 13B активных и контекст до 1M токенов. Быстрый вариант для длинных документов.",
+    "summary_en": "Lightweight DeepSeek V4 MoE: 284B total, 13B active, context up to 1M tokens. A fast option for long documents.",
+    "pros_ru": [
+      "Контекст 1M: целые книги и репозитории",
+      "Активные 13B: высокая скорость",
+      "MLA-кеш компактен на длинном контексте"
+    ],
+    "pros_en": [
+      "1M context: whole books and repositories",
+      "13B active: high speed",
+      "MLA keeps the KV cache compact"
+    ],
+    "cons_ru": [
+      "Веса 284B: около 150 ГБ VRAM в fp8",
+      "Экосистема тулзов ещё формируется"
+    ],
+    "cons_en": [
+      "284B weights: about 150 GB VRAM in fp8",
+      "Tooling ecosystem still forming"
+    ]
+  },
+  "deepseek-v4-pro": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Флагманская MoE-модель DeepSeek V4: 1.6T всего, 49B активных, контекст 1M. Качество на уровне лучших закрытых моделей.",
+    "summary_en": "DeepSeek V4 flagship MoE: 1.6T total, 49B active, 1M context. Quality on par with the best closed models.",
+    "pros_ru": [
+      "Топовое качество среди открытых моделей",
+      "Контекст 1M токенов",
+      "MLA-архитектура экономит память"
+    ],
+    "pros_en": [
+      "Top quality among open models",
+      "1M token context",
+      "MLA architecture saves memory"
+    ],
+    "cons_ru": [
+      "1.6T весов: сотни ГБ, только кластер",
+      "Дорога в обслуживании для локального инференса",
+      "Свежий релиз: оптимизации движков в процессе"
+    ],
+    "cons_en": [
+      "1.6T weights: hundreds of GB, cluster only",
+      "Expensive to run for local inference",
+      "Fresh release: engine optimizations still landing"
+    ]
+  },
+  "llama-4-scout": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Первая MoE-модель Meta Llama 4: 109B всего, 17B активных, vision и рекордный контекст 10M токенов.",
+    "summary_en": "Meta's first Llama 4 MoE: 109B total, 17B active, vision and a record 10M context.",
+    "pros_ru": [
+      "Контекст до 10M: крупнейший среди открытых",
+      "Мультимодальность из коробки",
+      "Активные 17B помещаются на один серверный GPU"
+    ],
+    "pros_en": [
+      "Up to 10M context: largest among open models",
+      "Multimodality built in",
+      "17B active fits on one server GPU"
+    ],
+    "cons_ru": [
+      "Веса 109B: около 60 ГБ VRAM в 4-bit",
+      "Лицензия Llama 4 Community с ограничениями",
+      "Рассуждения уступают флагманам DeepSeek"
+    ],
+    "cons_en": [
+      "109B weights: about 60 GB VRAM at 4-bit",
+      "Llama 4 Community license carries restrictions",
+      "Reasoning trails DeepSeek flagships"
+    ]
+  },
+  "llama-4-maverick": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Крупная MoE-модель Llama 4: 400B всего, 17B активных, vision и контекст 1M токенов.",
+    "summary_en": "Large Llama 4 MoE: 400B total, 17B active, vision and 1M context.",
+    "pros_ru": [
+      "Качество выше Scout при том же активном размере",
+      "Vision и контекст 1M",
+      "Активные 17B: разумная скорость"
+    ],
+    "pros_en": [
+      "Better quality than Scout at the same active size",
+      "Vision with 1M context",
+      "17B active keeps speed sensible"
+    ],
+    "cons_ru": [
+      "Веса 400B: 220+ ГБ VRAM в 4-bit",
+      "Нужен серверный класс железа",
+      "Лицензия Llama 4 Community с ограничениями"
+    ],
+    "cons_en": [
+      "400B weights: 220+ GB VRAM at 4-bit",
+      "Needs server-class hardware",
+      "Llama 4 Community license terms"
+    ]
+  },
+  "kimi-k2.6": {
+    "tasks": [
+      "agents",
+      "chat"
+    ],
+    "summary_ru": "MoE-модель Moonshot Kimi на 1T параметров: заточена под tool-calling и агентные сценарии, контекст 256K.",
+    "summary_en": "Moonshot's 1T-parameter Kimi MoE: tuned for tool calling and agentic scenarios, 256K context.",
+    "pros_ru": [
+      "Одна из лучших открытых моделей для tool-calling",
+      "Контекст 256K",
+      "Modified MIT: свободная лицензия"
+    ],
+    "pros_en": [
+      "One of the best open models for tool calling",
+      "256K context window",
+      "Modified MIT: permissive license"
+    ],
+    "cons_ru": [
+      "Веса 1T: только серверный класс, сотни ГБ",
+      "MLA-модель: движок должен поддерживать MLA",
+      "Экосистема квантований тоньше, чем у Qwen"
+    ],
+    "cons_en": [
+      "1T weights: server class only, hundreds of GB",
+      "MLA model: engine must support MLA",
+      "Quant ecosystem thinner than Qwen's"
+    ]
+  },
+  "glm-4.5-air": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Лёгкая MoE-модель GLM-4.5 от Zhipu: 106B всего, 12B активных, гибридное рассуждение и MIT-лицензия.",
+    "summary_en": "Zhipu's lightweight GLM-4.5 MoE: 106B total, 12B active, hybrid reasoning and an MIT license.",
+    "pros_ru": [
+      "MIT-лицензия: полная свобода",
+      "Режим размышления для сложных задач",
+      "Активные 12B: быстрая генерация"
+    ],
+    "pros_en": [
+      "MIT license: fully free to use",
+      "Thinking mode for complex tasks",
+      "12B active params: fast generation"
+    ],
+    "cons_ru": [
+      "Веса 106B: около 55-60 ГБ VRAM в 4-bit",
+      "Агентность хорошая, но не топовая",
+      "Свежий релиз: не все тулзы оптимизированы"
+    ],
+    "cons_en": [
+      "106B weights: about 55-60 GB VRAM at 4-bit",
+      "Good agentic ability but not top-tier",
+      "Fresh release: some tooling not yet optimized"
+    ]
+  },
+  "gpt-oss-120b": {
+    "tasks": [
+      "agents",
+      "reasoning"
+    ],
+    "summary_ru": "Открытая reasoning-модель OpenAI в стиле o-серии: MoE 117B всего, 5.1B активных, настраиваемое размышление.",
+    "summary_en": "OpenAI's open reasoning model in the o-series style: 117B total MoE, 5.1B active, adjustable reasoning.",
+    "pros_ru": [
+      "Настраиваемый уровень размышления",
+      "Сильный tool-calling и агентность",
+      "Apache-2.0 и оптимизация под MXFP4"
+    ],
+    "pros_en": [
+      "Adjustable thinking level",
+      "Strong tool calling and agentic behavior",
+      "Apache-2.0 with MXFP4 optimization"
+    ],
+    "cons_ru": [
+      "Веса около 117B: примерно 60 ГБ VRAM в 4-bit",
+      "Формат квантования MXFP4 поддерживает не все тулзы",
+      "Размышление тратит дополнительные токены"
+    ],
+    "cons_en": [
+      "About 117B weights: roughly 60 GB VRAM at 4-bit",
+      "MXFP4 quantization format not supported by all tools",
+      "Reasoning spends extra tokens"
+    ]
+  },
+  "gpt-oss-20b": {
+    "tasks": [
+      "agents",
+      "reasoning"
+    ],
+    "summary_ru": "Компактный брат gpt-oss-120b: MoE 21B всего, 3.6B активных. Reasoning и тулинг на потребительском GPU.",
+    "summary_en": "Compact sibling of gpt-oss-120b: 21B total MoE, 3.6B active. Reasoning and tooling on a consumer GPU.",
+    "pros_ru": [
+      "Влезает в 12-16 ГБ VRAM",
+      "Reasoning-режим и tool-calling",
+      "Apache-2.0"
+    ],
+    "pros_en": [
+      "Fits in about 12-16 GB VRAM",
+      "Reasoning mode and tool calling",
+      "Apache-2.0 license"
+    ],
+    "cons_ru": [
+      "Качество уступает варианту 120B",
+      "Квантование MXFP4 требует поддержки движком",
+      "Тратит токены на размышление"
+    ],
+    "cons_en": [
+      "Quality trails the 120B variant",
+      "MXFP4 quantization needs engine support",
+      "Spends tokens on thinking"
+    ]
+  },
+  "deepseek-r1-distill-qwen-32b": {
+    "tasks": [
+      "reasoning"
+    ],
+    "summary_ru": "Дистиллят DeepSeek R1 на базе Qwen 32B: обучен рассуждать шаг за шагом. Сильная открытая reasoning-модель.",
+    "summary_en": "DeepSeek R1 distill built on Qwen 32B: trained to reason step by step. A strong open reasoning model.",
+    "pros_ru": [
+      "Мощные рассуждения для dense-модели",
+      "MIT-лицензия",
+      "Контекст 128K"
+    ],
+    "pros_en": [
+      "Powerful reasoning for a dense model",
+      "MIT license",
+      "128K context"
+    ],
+    "cons_ru": [
+      "Многословна: тратит много токенов на размышление",
+      "Около 20 ГБ VRAM в 4-bit",
+      "Слабее в коде и тулинге, чем полный R1"
+    ],
+    "cons_en": [
+      "Verbose: spends many tokens on thinking",
+      "About 20 GB VRAM at 4-bit",
+      "Weaker at code and tooling than full R1"
+    ]
+  },
+  "yi-1.5-34b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Dense-модель 01.AI Yi на 34B под Apache-2.0. Крепкий ассистент поколения 2024 года, развитие линейки остановлено.",
+    "summary_en": "01.AI's dense 34B Yi model under Apache-2.0. A solid 2024-era assistant, though the line has stalled.",
+    "pros_ru": [
+      "Apache-2.0 и хорошее качество текста",
+      "Двуязычность: китайский и английский"
+    ],
+    "pros_en": [
+      "Apache-2.0 with good text quality",
+      "Bilingual: Chinese and English"
+    ],
+    "cons_ru": [
+      "Контекст 32K мал",
+      "Покинутая линейка, обгоняется новыми",
+      "Около 20 ГБ VRAM в 4-bit"
+    ],
+    "cons_en": [
+      "32K context is small",
+      "Abandoned line, outpaced by newer models",
+      "About 20 GB VRAM at 4-bit"
+    ]
+  },
+  "mimo_v2_6_pro": {
+    "tasks": [
+      "reasoning",
+      "chat"
+    ],
+    "summary_ru": "Флагманская MoE-модель Xiaomi MiMo: 1T всего, 42B активных, заточена под рассуждения и математику, контекст 1M.",
+    "summary_en": "Xiaomi's flagship MiMo MoE: 1T total, 42B active, tuned for reasoning and math, 1M context.",
+    "pros_ru": [
+      "Сильные рассуждения и математика",
+      "MIT-лицензия",
+      "Контекст 1M токенов"
+    ],
+    "pros_en": [
+      "Strong reasoning and math",
+      "MIT license",
+      "1M token context"
+    ],
+    "cons_ru": [
+      "Весов 1T: сотни ГБ памяти, серверный класс",
+      "Репозиторий gated: нужна регистрация на HF",
+      "Экосистема тулзов только формируется"
+    ],
+    "cons_en": [
+      "1T weights: hundreds of GB, server class",
+      "Gated repo: HF registration required",
+      "Tooling ecosystem still forming"
+    ]
+  },
+  "deepseek_v4_1_flash": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Обновлённая лёгкая MoE DeepSeek V4.1: 552B всего, 16B активных, MIT-лицензия и контекст 1M.",
+    "summary_en": "Updated lightweight DeepSeek V4.1 MoE: 552B total, 16B active, MIT license and 1M context.",
+    "pros_ru": [
+      "MIT-лицензия: полная свобода",
+      "Активные 16B: быстрая генерация",
+      "Контекст 1M и MLA-кеш"
+    ],
+    "pros_en": [
+      "MIT license: fully free to use",
+      "16B active: fast generation",
+      "1M context with MLA cache"
+    ],
+    "cons_ru": [
+      "Веса 552B: 280+ ГБ в fp8",
+      "Свежая модель: поддержка движками свежая"
+    ],
+    "cons_en": [
+      "552B weights: 280+ GB in fp8",
+      "Fresh model: engine support is recent"
+    ]
+  },
+  "kimi_k3": {
+    "tasks": [
+      "agents",
+      "reasoning"
+    ],
+    "summary_ru": "Гигантская MoE-модель Moonshot Kimi K3: 2.8T всего, 104B активных, гибридная архитектура и контекст 1M.",
+    "summary_en": "Moonshot's giant Kimi K3 MoE: 2.8T total, 104B active, hybrid architecture and 1M context.",
+    "pros_ru": [
+      "Флагманское качество рассуждений и тулинга",
+      "Контекст 1M",
+      "Гибридная KDA/MLA-архитектура экономит KV-кеш"
+    ],
+    "pros_en": [
+      "Flagship reasoning and tooling quality",
+      "1M context window",
+      "Hybrid KDA/MLA architecture saves KV cache"
+    ],
+    "cons_ru": [
+      "2.8T весов: только крупный кластер",
+      "Коммерческое использование ограничено лицензией",
+      "Ресурсоёмок: инференс на пределе железа"
+    ],
+    "cons_en": [
+      "2.8T weights: large cluster only",
+      "Commercial use restricted by the license",
+      "Extremely resource-hungry inference"
+    ]
+  },
+  "qwen3_8_2_4t_a95b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Самая большая открытая MoE Qwen3.8: 2.4T всего, 95B активных, контекст 256K. Флагманское качество.",
+    "summary_en": "Alibaba's largest open Qwen3.8 MoE: 2.4T total, 95B active, 256K context. Flagship quality.",
+    "pros_ru": [
+      "Топовое качество среди открытых MoE",
+      "Контекст 256K",
+      "Активные 95B дают приличную скорость для масштаба"
+    ],
+    "pros_en": [
+      "Top quality among open MoE models",
+      "256K context",
+      "95B active gives decent speed for the scale"
+    ],
+    "cons_ru": [
+      "2.4T весов: только дата-центр",
+      "Специальная лицензия Qwen3.8-Max некоммерческая",
+      "Экосистема квантований только растёт"
+    ],
+    "cons_en": [
+      "2.4T weights: data-center only",
+      "Special Qwen3.8-Max license is non-commercial",
+      "Quantization ecosystem still growing"
+    ]
+  },
+  "glm_5_3": {
+    "tasks": [
+      "agents",
+      "reasoning"
+    ],
+    "summary_ru": "Флагман MoE-линейки GLM-5: 744B всего, 40B активных, сильна в агентных сценариях и коде, контекст 1M.",
+    "summary_en": "Flagship of the GLM-5 MoE line: 744B total, 40B active, strong in agentic scenarios and code, 1M context.",
+    "pros_ru": [
+      "Сильный tool-calling и кодинг",
+      "Контекст 1M",
+      "Коммерческое использование разрешено"
+    ],
+    "pros_en": [
+      "Strong tool calling and coding",
+      "1M context window",
+      "Commercial use allowed"
+    ],
+    "cons_ru": [
+      "Веса 744B: 370+ ГБ в fp8",
+      "Свежий релиз: оптимизации движков идут",
+      "Специфическая лицензия GLM-5.3"
+    ],
+    "cons_en": [
+      "744B weights: 370+ GB in fp8",
+      "Fresh release: engine optimizations ongoing",
+      "Tailored GLM-5.3 license"
+    ]
+  },
+  "minimax_m3": {
+    "tasks": [
+      "agents",
+      "chat"
+    ],
+    "summary_ru": "MoE-модель MiniMax M3: 428B всего, 23B активных, длинные контексты до 1M и агентные сценарии.",
+    "summary_en": "MiniMax M3 MoE: 428B total, 23B active, long contexts up to 1M and agentic scenarios.",
+    "pros_ru": [
+      "Хороша в тулинге и длинных диалогах",
+      "Контекст 1M",
+      "Активные 23B: терпимая скорость"
+    ],
+    "pros_en": [
+      "Good at tooling and long dialogues",
+      "1M context window",
+      "23B active: tolerable speed"
+    ],
+    "cons_ru": [
+      "Веса 428B: 220+ ГБ VRAM в 4-bit",
+      "Лицензия MiniMax Community некоммерческая",
+      "Меньшая экосистема квантований"
+    ],
+    "cons_en": [
+      "428B weights: 220+ GB VRAM at 4-bit",
+      "MiniMax Community license is non-commercial",
+      "Smaller quantization ecosystem"
+    ]
+  },
+  "mistral_small_4_119b": {
+    "tasks": [
+      "agents",
+      "chat"
+    ],
+    "summary_ru": "MoE-эволюция Mistral Small: 119B всего, активных всего 6.5B, контекст 256K и Apache-2.0.",
+    "summary_en": "MoE evolution of Mistral Small: 119B total, just 6.5B active, 256K context and Apache-2.0.",
+    "pros_ru": [
+      "Активные 6.5B: очень быстрая генерация",
+      "Apache-2.0 и 256K контекст",
+      "Хороший tool-calling"
+    ],
+    "pros_en": [
+      "6.5B active: very fast generation",
+      "Apache-2.0 with 256K context",
+      "Good tool calling"
+    ],
+    "cons_ru": [
+      "Веса 119B: около 60-65 ГБ VRAM в 4-bit",
+      "Свежий релиз: поддержка фреймворками свежая"
+    ],
+    "cons_en": [
+      "119B weights: about 60-65 GB VRAM at 4-bit",
+      "Fresh release: framework support is recent"
+    ]
+  },
+  "qwen3_6_35b_a3b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Компактная MoE Qwen3.6: 35B всего, 3B активных, контекст 256K. Быстрый ассистент для одного GPU.",
+    "summary_en": "Compact Qwen3.6 MoE: 35B total, 3B active, 256K context. A fast assistant for a single GPU.",
+    "pros_ru": [
+      "Активные 3B: высокая скорость",
+      "Контекст 256K при малом размере",
+      "Apache-2.0"
+    ],
+    "pros_en": [
+      "3B active: high speed",
+      "256K context at a small size",
+      "Apache-2.0 license"
+    ],
+    "cons_ru": [
+      "Веса 35B: около 20 ГБ VRAM в 4-bit",
+      "Качество уступает старшим моделям линейки",
+      "Экосистема квантований ещё растёт"
+    ],
+    "cons_en": [
+      "35B weights: about 20 GB VRAM at 4-bit",
+      "Quality trails higher models in the line",
+      "Quantization ecosystem still growing"
+    ]
+  },
+  "qwen3_8_27b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Dense-модель Qwen3.8 на 27B с контекстом 256K и Apache-2.0. Универсальный ассистент для мощного GPU.",
+    "summary_en": "Dense Qwen3.8 27B with 256K context under Apache-2.0. A general assistant for a powerful GPU.",
+    "pros_ru": [
+      "Длинный контекст 256K у dense-модели",
+      "Apache-2.0",
+      "Хорошее качество для dense-27B"
+    ],
+    "pros_en": [
+      "Long 256K context for a dense model",
+      "Apache-2.0 license",
+      "Good quality for a dense 27B"
+    ],
+    "cons_ru": [
+      "Dense: около 16-18 ГБ VRAM в 4-bit, медленнее MoE",
+      "Свежий релиз: тулзы догоняют"
+    ],
+    "cons_en": [
+      "Dense: about 16-18 GB VRAM at 4-bit, slower than MoE",
+      "Fresh release: tooling catching up"
+    ]
+  },
+  "gemma_4_31b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Флагманская мультимодальная модель Gemma 4: 31B, vision, контекст 256K и Apache-2.0.",
+    "summary_en": "Google's flagship Gemma 4 multimodal model: 31B, vision, 256K context and Apache-2.0.",
+    "pros_ru": [
+      "Vision и текст при контексте 256K",
+      "Apache-2.0: свободная лицензия",
+      "Хорошее качество для одного GPU"
+    ],
+    "pros_en": [
+      "Vision and text at 256K context",
+      "Apache-2.0: free license",
+      "Good quality on a single GPU"
+    ],
+    "cons_ru": [
+      "Около 18-20 ГБ VRAM в 4-bit",
+      "Большой head_dim раздувает KV-кеш",
+      "Свежий релиз: движки ещё обновляются"
+    ],
+    "cons_en": [
+      "About 18-20 GB VRAM at 4-bit",
+      "Large head_dim inflates the KV cache",
+      "Fresh release: engines still updating"
+    ]
+  },
+  "gemma_4_12b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "Компактная мультимодальная Gemma 4: vision и текст, контекст 256K, влезает в один потребительский GPU.",
+    "summary_en": "Compact multimodal Gemma 4: vision and text, 256K context, fits a single consumer GPU.",
+    "pros_ru": [
+      "Около 8-10 ГБ VRAM в 4-bit",
+      "Vision и длинный контекст 256K",
+      "Apache-2.0"
+    ],
+    "pros_en": [
+      "About 8-10 GB VRAM at 4-bit",
+      "Vision with long 256K context",
+      "Apache-2.0 license"
+    ],
+    "cons_ru": [
+      "Большой head_dim раздувает KV-кеш",
+      "Уступает 31B по качеству",
+      "Инструментарий экосистемы ещё не устоялся"
+    ],
+    "cons_en": [
+      "Large head_dim inflates the KV cache",
+      "Trails 31B in quality",
+      "Tooling ecosystem not settled yet"
+    ]
+  },
+  "ornith_1_5_122b": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Крупная dense-модель Ornith 1.5: 122B параметров, MIT-лицензия, контекст 256K. Нишевый игрок с сильными сторонами.",
+    "summary_en": "Large dense Ornith 1.5 model: 122B parameters, MIT license, 256K context. A niche player with strong points.",
+    "pros_ru": [
+      "MIT-лицензия: полная свобода",
+      "Контекст 256K",
+      "Dense-качество для сложных задач"
+    ],
+    "pros_en": [
+      "MIT license: fully free to use",
+      "256K context window",
+      "Dense quality for complex tasks"
+    ],
+    "cons_ru": [
+      "Dense 122B: 65+ ГБ VRAM в 4-bit",
+      "Нишевая модель: мало тулзов и квантований",
+      "Медленный инференс из-за dense-архитектуры"
+    ],
+    "cons_en": [
+      "Dense 122B: 65+ GB VRAM at 4-bit",
+      "Niche model: few tools and quantizations",
+      "Slow inference due to dense architecture"
+    ]
+  },
+  "dspark-draft-qwen3-8b": {
+    "tasks": [
+      "draft"
+    ],
+    "summary_ru": "EAGLE-style черновик для спекулятивного декодирования Qwen3-8B. Ускоряет инференс целевой модели за счёт черновой генерации токенов.",
+    "summary_en": "An EAGLE-style draft model for speculative decoding of Qwen3-8B. Speeds up the target model by drafting tokens.",
+    "pros_ru": [
+      "Крошечная: доли ГБ VRAM поверх целевой модели",
+      "Заметный прирост скорости генерации",
+      "MIT-лицензия"
+    ],
+    "pros_en": [
+      "Tiny: fractions of a GB VRAM on top of the target",
+      "Noticeable generation speedup",
+      "MIT license"
+    ],
+    "cons_ru": [
+      "Работает только в паре с Qwen3-8B",
+      "Движок должен поддерживать спекулятивное декодирование",
+      "При низкой точности прогнозов выигрыш исчезает"
+    ],
+    "cons_en": [
+      "Works only paired with Qwen3-8B",
+      "Engine must support speculative decoding",
+      "Gains vanish when prediction accuracy is low"
+    ]
+  },
+  "dspark-draft-llama-3.1-8b": {
+    "tasks": [
+      "draft"
+    ],
+    "summary_ru": "EAGLE-style черновик для спекулятивного декодирования Llama 3.1 8B. Ускоряет генерацию без потери качества текста.",
+    "summary_en": "An EAGLE-style draft for speculative decoding of Llama 3.1 8B. Speeds up generation without quality loss.",
+    "pros_ru": [
+      "Крошечная: доли ГБ VRAM поверх целевой модели",
+      "Заметный прирост скорости генерации",
+      "MIT-лицензия"
+    ],
+    "pros_en": [
+      "Tiny: fractions of a GB VRAM on top of the target",
+      "Noticeable generation speedup",
+      "MIT license"
+    ],
+    "cons_ru": [
+      "Работает только в паре с Llama 3.1 8B",
+      "Движок должен поддерживать спекулятивное декодирование",
+      "При низкой точности прогнозов выигрыш исчезает"
+    ],
+    "cons_en": [
+      "Works only paired with Llama 3.1 8B",
+      "Engine must support speculative decoding",
+      "Gains vanish when prediction accuracy is low"
+    ]
+  },
+  "dspark-draft-deepseek-v4-flash": {
+    "tasks": [
+      "draft"
+    ],
+    "summary_ru": "Черновик DSpark для спекулятивного декодирования DeepSeek V4-Flash. Поддерживает контекст до 1M токенов.",
+    "summary_en": "DSpark draft model for speculative decoding of DeepSeek V4-Flash. Supports contexts up to 1M tokens.",
+    "pros_ru": [
+      "Маленькая: около 1B параметров",
+      "Ускоряет инференс тяжёлой MoE-модели",
+      "Контекст до 1M токенов"
+    ],
+    "pros_en": [
+      "Small: about 1B parameters",
+      "Speeds up inference of a heavy MoE model",
+      "Context up to 1M tokens"
+    ],
+    "cons_ru": [
+      "Привязана к DeepSeek V4-Flash",
+      "Нужна поддержка спекулятивного декодирования",
+      "Для MLA-цели требуется совместимый движок"
+    ],
+    "cons_en": [
+      "Tied to DeepSeek V4-Flash",
+      "Needs speculative decoding support",
+      "MLA target requires a compatible engine"
+    ]
+  },
+  "dspark-draft-kimi-k3": {
+    "tasks": [
+      "draft"
+    ],
+    "summary_ru": "Черновик DSpark для спекулятивного декодирования Kimi K3. Повторяет гибридную архитектуру целевой модели.",
+    "summary_en": "DSpark draft for speculative decoding of Kimi K3. Mirrors the target model's hybrid architecture.",
+    "pros_ru": [
+      "Относительно маленький черновик для гиганта 2.8T",
+      "Значительный прирост скорости целевой модели",
+      "MIT-лицензия"
+    ],
+    "pros_en": [
+      "Relatively small draft for a 2.8T giant",
+      "Significant speedup for the target model",
+      "MIT license"
+    ],
+    "cons_ru": [
+      "Привязан только к Kimi K3",
+      "Сложная цель: требования к движку высоки",
+      "Экосистема спекулятивного стека свежая"
+    ],
+    "cons_en": [
+      "Tied only to Kimi K3",
+      "Complex target: high engine requirements",
+      "Speculative decoding stack is still fresh"
+    ]
+  },
+  "qwen4_35b_a3b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Экспериментальная MoE Qwen4: 35B всего, 3B активных, гибридный linear attention и контекст до 1M токенов.",
+    "summary_en": "Experimental Qwen4 MoE: 35B total, 3B active, hybrid linear attention and context up to 1M tokens.",
+    "pros_ru": [
+      "Гибридный attention: быстрый длинный контекст",
+      "Активные 3B: высокая скорость генерации",
+      "Apache-2.0"
+    ],
+    "pros_en": [
+      "Hybrid attention: fast long context",
+      "3B active: high generation speed",
+      "Apache-2.0 license"
+    ],
+    "cons_ru": [
+      "Веса 35B: около 20 ГБ VRAM в 4-bit",
+      "Свежая архитектура: движки требуют обновлений",
+      "Экспериментальная модель: возможны баги"
+    ],
+    "cons_en": [
+      "35B weights: about 20 GB VRAM at 4-bit",
+      "Fresh architecture: engines need updates",
+      "Experimental model: bugs possible"
+    ]
+  },
+  "gemma_4_26b_a4b": {
+    "tasks": [
+      "multimodal",
+      "chat"
+    ],
+    "summary_ru": "MoE-вариант Gemma 4: 26B всего, 4B активных, vision и скользящее окно attention для длинного контекста.",
+    "summary_en": "Gemma 4 MoE variant: 26B total, 4B active, vision and sliding-window attention for long context.",
+    "pros_ru": [
+      "Активные 4B: быстрая генерация",
+      "Vision и контекст 256K",
+      "Apache-2.0"
+    ],
+    "pros_en": [
+      "4B active: fast generation",
+      "Vision with 256K context",
+      "Apache-2.0 license"
+    ],
+    "cons_ru": [
+      "Веса 26B: около 15 ГБ VRAM в 4-bit",
+      "Инструментарий экосистемы ещё не устоялся",
+      "Уступает dense-31B по качеству"
+    ],
+    "cons_en": [
+      "26B weights: about 15 GB VRAM at 4-bit",
+      "Tooling ecosystem not settled yet",
+      "Trails the dense 31B in quality"
+    ]
+  },
+  "gigachat3_lightning": {
+    "tasks": [
+      "chat"
+    ],
+    "summary_ru": "Лёгкая MoE-модель Sber GigaChat 3: 10B всего, 1.8B активных, сильный русский язык, контекст 256K.",
+    "summary_en": "Sber's lightweight GigaChat 3 MoE: 10B total, 1.8B active, strong Russian, 256K context.",
+    "pros_ru": [
+      "Отличная работа с русским языком",
+      "Активные 1.8B: очень быстрая генерация",
+      "MIT-лицензия"
+    ],
+    "pros_en": [
+      "Excellent Russian language support",
+      "1.8B active: very fast generation",
+      "MIT license"
+    ],
+    "cons_ru": [
+      "Слабый английский и код по сравнению с мировыми",
+      "MLA-кеш: движок должен поддерживать MLA",
+      "Полный контекст 256K не потянет малый GPU"
+    ],
+    "cons_en": [
+      "Weak English and code versus global models",
+      "MLA cache: engine must support MLA",
+      "Full 256K context unrealistic on a small GPU"
+    ]
+  },
+  "gigachat3_1_ultra": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Флагманская MoE Sber GigaChat 3.1: 702B всего, 36B активных, русский язык и контекст 256K.",
+    "summary_en": "Sber's flagship GigaChat 3.1 MoE: 702B total, 36B active, Russian language and 256K context.",
+    "pros_ru": [
+      "Одна из лучших открытых моделей для русского",
+      "MIT-лицензия, релизы fp8, bf16 и GGUF",
+      "Контекст 256K"
+    ],
+    "pros_en": [
+      "One of the best open models for Russian",
+      "MIT license with fp8, bf16 and GGUF releases",
+      "256K context"
+    ],
+    "cons_ru": [
+      "Веса 702B: сотни ГБ, серверный класс",
+      "Слабее мировых флагманов в английском и коде"
+    ],
+    "cons_en": [
+      "702B weights: hundreds of GB, server class",
+      "Trails global flagships in English and code"
+    ]
+  },
+  "gigachat3_5_ultra": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "MoE GigaChat 3.5 Ultra: 432B всего, 28B активных, гибрид GatedDeltaNet и MLA, есть reasoning-вариант.",
+    "summary_en": "GigaChat 3.5 Ultra MoE: 432B total, 28B active, GatedDeltaNet and MLA hybrid, with a reasoning variant.",
+    "pros_ru": [
+      "Гибридный attention экономит KV-кеш",
+      "Сильный русский и MIT-лицензия",
+      "Вариант Reasoning для сложных задач"
+    ],
+    "pros_en": [
+      "Hybrid attention saves the KV cache",
+      "Strong Russian and MIT license",
+      "Reasoning variant for complex tasks"
+    ],
+    "cons_ru": [
+      "Веса 432B: 220+ ГБ в fp8",
+      "Свежая архитектура: нужна поддержка движком",
+      "Нишевая экосистема вокруг моделей Sber"
+    ],
+    "cons_en": [
+      "432B weights: 220+ GB in fp8",
+      "Fresh architecture: engine support needed",
+      "Niche ecosystem around Sber models"
+    ]
+  },
+  "gigachat4_708b_a41b": {
+    "tasks": [
+      "chat",
+      "reasoning",
+      "agents"
+    ],
+    "summary_ru": "Флагман GigaChat 4: 708B всего, 41B активных, гибридный attention с разреженной индексацией и контекст 1M.",
+    "summary_en": "GigaChat 4 flagship: 708B total, 41B active, hybrid attention with sparse indexing and 1M context.",
+    "pros_ru": [
+      "Контекст 1M и разреженная индексация MLA",
+      "MIT-лицензия, релизы bf16",
+      "MTP-голова и дрейфтер ускоряют генерацию"
+    ],
+    "pros_en": [
+      "1M context with sparse-indexed MLA",
+      "MIT license with bf16 releases",
+      "MTP head and DFlash2 drafter speed up inference"
+    ],
+    "cons_ru": [
+      "Веса 708B: сотни ГБ памяти",
+      "Свежий релиз: поддержка только начинает появляться",
+      "Русско-центричная: английский слабее"
+    ],
+    "cons_en": [
+      "708B weights: hundreds of GB of memory",
+      "Fresh release: support only starting to appear",
+      "Russian-centric: weaker English"
+    ]
+  },
+  "gigachat4_37b_a4b": {
+    "tasks": [
+      "chat",
+      "reasoning"
+    ],
+    "summary_ru": "Компактная MoE GigaChat 4: 37B всего, 4B активных, контекст 1M. Лицензия некоммерческая.",
+    "summary_en": "Compact GigaChat 4 MoE: 37B total, 4B active, 1M context. Non-commercial license.",
+    "pros_ru": [
+      "Активные 4B: быстрая генерация",
+      "Контекст 1M и гибридный attention",
+      "Сильный русский язык"
+    ],
+    "pros_en": [
+      "4B active: fast generation",
+      "1M context with hybrid attention",
+      "Strong Russian language"
+    ],
+    "cons_ru": [
+      "Некоммерческая лицензия: в продукт нельзя",
+      "Веса 37B: около 20 ГБ VRAM в 4-bit",
+      "Слабее больших GigaChat в сложных задачах"
+    ],
+    "cons_en": [
+      "Non-commercial license: not allowed in products",
+      "37B weights: about 20 GB VRAM at 4-bit",
+      "Weaker than bigger GigaChat models on hard tasks"
+    ]
+  },
+  "qwen3-embedding-0.6b": {
+    "tasks": [
+      "embeddings"
+    ],
+    "summary_ru": "Компактная эмбеддинг-модель Qwen3 на 0.6B: многоязычная, для поиска и RAG на слабом железе.",
+    "summary_en": "Compact Qwen3 embedding model at 0.6B: multilingual, for search and RAG on modest hardware.",
+    "pros_ru": [
+      "Крошечная: работает на CPU",
+      "Многоязычность, включая русский",
+      "Хорошее качество для своего размера"
+    ],
+    "pros_en": [
+      "Tiny: runs on CPU",
+      "Multilingual, including Russian",
+      "Good quality for its size"
+    ],
+    "cons_ru": [
+      "Уступает варианту 8B в точности поиска",
+      "Контекст ограничен примерно 32K токенов"
+    ],
+    "cons_en": [
+      "Trails the 8B variant in search accuracy",
+      "Context capped at about 32K tokens"
+    ]
+  },
+  "qwen3-embedding-8b": {
+    "tasks": [
+      "embeddings"
+    ],
+    "summary_ru": "Старшая эмбеддинг-модель Qwen3 на 8B: высокое качество многоязычного поиска и RAG.",
+    "summary_en": "Top-tier Qwen3 8B embedding model: high-quality multilingual search and RAG.",
+    "pros_ru": [
+      "Одно из лучших качеств среди открытых эмбеддингов",
+      "Многоязычность и длинные тексты",
+      "Поддержка sentence-transformers и vLLM"
+    ],
+    "pros_en": [
+      "Among the best open embedding qualities",
+      "Multilingual and long-document friendly",
+      "Supported by sentence-transformers and vLLM"
+    ],
+    "cons_ru": [
+      "8B: для скорости нужен GPU с 16+ ГБ VRAM",
+      "Требует больше памяти, чем вариант 0.6B"
+    ],
+    "cons_en": [
+      "8B: needs a GPU with 16+ GB VRAM for speed",
+      "Heavier on memory than the 0.6B variant"
+    ]
+  },
+  "bge-m3": {
+    "tasks": [
+      "embeddings"
+    ],
+    "summary_ru": "Популярная многоязычная эмбеддинг-модель BAAI: dense, sparse и ColBERT-векторы в одной модели.",
+    "summary_en": "Popular multilingual BAAI embedding model: dense, sparse and ColBERT vectors in one model.",
+    "pros_ru": [
+      "Гибридный поиск: dense, sparse и ColBERT",
+      "Поддержка 100+ языков, включая русский",
+      "Широкая поддержка фреймворков"
+    ],
+    "pros_en": [
+      "Hybrid search: dense, sparse and ColBERT",
+      "100+ languages including Russian",
+      "Wide framework support"
+    ],
+    "cons_ru": [
+      "Старая модель: качество уступает новым",
+      "Режим ColBERT требует много памяти",
+      "Контекст ограничен 8K токенов"
+    ],
+    "cons_en": [
+      "Aging model: quality trails newer ones",
+      "ColBERT mode demands lots of memory",
+      "Context capped at 8K tokens"
+    ]
+  },
+  "e5-large-v2": {
+    "tasks": [
+      "embeddings"
+    ],
+    "summary_ru": "Классическая английская эмбеддинг-модель Microsoft на 0.3B: базовый вариант для семантического поиска.",
+    "summary_en": "Microsoft's classic 0.3B English embedding model: a baseline for semantic search.",
+    "pros_ru": [
+      "Лёгкая: работает даже на CPU",
+      "Простая интеграция через sentence-transformers",
+      "Проверенная временем классика"
+    ],
+    "pros_en": [
+      "Lightweight: runs even on CPU",
+      "Simple integration via sentence-transformers",
+      "Time-tested classic"
+    ],
+    "cons_ru": [
+      "Только английский: русский слаб",
+      "Контекст 512 токенов",
+      "Устарела относительно новых эмбеддингов"
+    ],
+    "cons_en": [
+      "English only: weak in Russian",
+      "512-token context",
+      "Outdated versus newer embeddings"
+    ]
+  }
+}

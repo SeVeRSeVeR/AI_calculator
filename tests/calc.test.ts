@@ -210,4 +210,52 @@ describe('расчётное ядро и режим A', () => {
     expect(noFitEval.status).toBe('NO_FIT');
     expect(noFitEval.reason).toBe('DSPARK_DRAFT_DOES_NOT_FIT');
   });
+
+  it('12. Профиль embeddings: KV-кеш выключен, параллелизм = users', () => {
+    const full = computeFullMemory({
+      gpus: gpuList('rtx4090', 1),
+      model: model('llama-3.1-8b'),
+      quant: quant('q4_k_m'),
+      engine: engine('vllm'),
+      contextTokens: 8192,
+      users: 5,
+      profile: 'embeddings',
+    });
+    expect(full.kvPerTokenGb).toBe(0);
+    expect(full.kvRequiredGb).toBe(0);
+    expect(full.maxParallel).toBe(5);
+
+    // Модели-эмбеддинги не требуют KV и при обычном профиле.
+    const emb = computeFullMemory({
+      gpus: gpuList('rtx4090', 1),
+      model: model('qwen3-embedding-8b'),
+      quant: quant('q4_k_m'),
+      engine: engine('vllm'),
+      contextTokens: 8192,
+      users: 2,
+      profile: 'chat',
+    });
+    expect(emb.kvRequiredGb).toBe(0);
+  });
+
+  it('13. VLM: vision-энкодер в весах, изображения добавляют токены в контекст', () => {
+    const base = {
+      gpus: gpuList('rtx4090', 1),
+      quant: quant('q4_k_m'),
+      engine: engine('vllm'),
+      contextTokens: 8192,
+      users: 1,
+      profile: 'chat' as const,
+    };
+    const scout = model('llama-4-scout');
+    const plain = computeFullMemory({
+      ...base,
+      model: { ...scout, modality: 'text', vision_encoder_gb: undefined },
+    });
+    const vlm = computeFullMemory({ ...base, model: scout });
+    expect(vlm.weightsGb).toBeCloseTo(plain.weightsGb + (scout.vision_encoder_gb ?? 0), 6);
+
+    const withImages = computeFullMemory({ ...base, model: scout, images: 4 });
+    expect(withImages.kvRequiredGb).toBeCloseTo(vlm.kvRequiredGb * ((8192 + 4 * 1024) / 8192), 6);
+  });
 });

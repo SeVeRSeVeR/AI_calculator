@@ -18,6 +18,8 @@ export interface HelpSection {
   title: string;
   intro?: string;
   entries: HelpEntry[];
+  /** Интерактивный раздел (каталог моделей): рендерится спец-компонентом, а не статическими записями. */
+  interactive?: boolean;
 }
 
 export interface HelpContent {
