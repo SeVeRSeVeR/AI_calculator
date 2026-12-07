@@ -477,11 +477,40 @@ code {
 .form-panel {
   position: sticky;
   top: 16px;
+  /* Форма выше вьюпорта прокручивается внутри панели: до кнопки «Рассчитать»
+     можно добраться прокруткой панели, а не всей страницы. */
+  max-height: calc(100vh - 32px);
+  /* overflow-x: visible вместе с overflow-y: auto принудительно становится auto —
+     без этого скрытия снизу проступал горизонтальный скроллбар. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Ряд действий прижат к низу прокручиваемой формы — кнопка видна всегда.
+   Фон в два слоя (цвет + градиент того же цвета): панель полупрозрачна,
+   а под закреплённым рядом прокручиваются поля — один слой их просвечивал бы. */
+.form-panel .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: 2px;
+  background-color: var(--panel);
+  background-image: linear-gradient(var(--panel), var(--panel));
+  backdrop-filter: blur(10px);
 }
 
 @media (max-width: 1100px) {
   .form-panel {
     position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  /* На узких экранах панель не скроллится — прижатый ряд повисал бы над результатами. */
+  .form-panel .form-actions {
+    position: static;
+    background: none;
+    backdrop-filter: none;
   }
 }
 
