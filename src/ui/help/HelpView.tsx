@@ -159,6 +159,7 @@ export function HelpView({ route }: HelpViewProps) {
                       onClick={() => route.navigate(section.id)}
                     >
                       {section.title}
+                      <span className="help-nav-title-arrow" aria-hidden="true">›</span>
                     </button>
                   ) : (
                     <span className="help-nav-title">{section.title}</span>
