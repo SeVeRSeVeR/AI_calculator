@@ -35,6 +35,8 @@ export interface HardwareConfig {
   vramUsedGb: number;
   spareRatio: number;
   offloadRatio: number;
+  /** Слоёв, выгруженных в RAM (0 — без offload); для команды -ngl у llama.cpp. */
+  offloadedLayers: number;
   maxParallel: number;
   speed: SpeedEstimate;
   platform: PlatformRecommendation;
@@ -171,6 +173,7 @@ function configFromFull(
     vramUsedGb: full.weightsGb + full.kvRequiredGb + full.overheadGb + full.workspaceGb,
     spareRatio: full.spareRatio,
     offloadRatio: 0,
+    offloadedLayers: 0,
     maxParallel: full.maxParallel,
     speed,
     platform,
@@ -243,6 +246,7 @@ function configFromOffload(
     vramUsedGb: offload.vramUsedGb,
     spareRatio: full.vramTotalGb > 0 ? offload.kvPoolGb / full.vramTotalGb : 0,
     offloadRatio: offload.offloadRatio,
+    offloadedLayers: offload.offloadedLayers,
     maxParallel: offload.maxParallel,
     speed,
     platform,

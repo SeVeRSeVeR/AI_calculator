@@ -15,12 +15,15 @@ export function ModelCard({
   evaluation,
   selected,
   onSelect,
+  onLaunch,
   sideLabel,
   gpuName,
 }: {
   evaluation: ModelEvaluation;
   selected: boolean;
   onSelect: (id: string) => void;
+  /** Открыть диалог «Конфигурация запуска»; если не задан — кнопка не рендерится. */
+  onLaunch?: (evaluation: ModelEvaluation) => void;
   sideLabel?: string;
   gpuName?: string;
 }) {
@@ -136,14 +139,25 @@ export function ModelCard({
         {evaluation.status === 'NO_FIT' ? (
           <span className="muted">{sideLabel ?? t.modelCard.sideLabel}</span>
         ) : (
-          <button
-            type="button"
-            className="button button--ghost"
-            aria-pressed={selected}
-            onClick={() => onSelect(model.id)}
-          >
-            {selected ? t.modelCard.platformShown : t.modelCard.platformPick}
-          </button>
+          <>
+            {onLaunch ? (
+              <button
+                type="button"
+                className="button button--ghost"
+                onClick={() => onLaunch(evaluation)}
+              >
+                {t.launch.button}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="button button--ghost"
+              aria-pressed={selected}
+              onClick={() => onSelect(model.id)}
+            >
+              {selected ? t.modelCard.platformShown : t.modelCard.platformPick}
+            </button>
+          </>
         )}
       </div>
     </article>

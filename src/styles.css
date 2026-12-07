@@ -755,6 +755,108 @@ input::placeholder {
   gap: 8px;
   margin-top: 4px;
 }
+
+/* Диалог «Конфигурация запуска»: вкладки движков, блок кода, скачивание */
+.launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--overlay-strong);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.launch-dialog {
+  width: min(780px, 100%);
+  max-height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.launch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+.launch-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.launch-model {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.launch-close {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 16px;
+  line-height: 1;
+}
+.launch-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.launch-tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.launch-tab:hover {
+  color: var(--text);
+  background: var(--hover-wash);
+}
+.launch-tab.active {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-wash);
+}
+.launch-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+.launch-body .code-block {
+  margin-bottom: 12px;
+}
+.launch-note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-wash-faint);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.launch-disclaimer {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.launch-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+}
 .button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent-text);
@@ -1238,6 +1340,7 @@ input::placeholder {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: 8px;
 }
 .card-actions .button {
   min-height: 34px;

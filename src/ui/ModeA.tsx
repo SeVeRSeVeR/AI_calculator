@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { multiGpuAdvice, statusRank } from '../calc/fit';
-import { PROFILE_SETTINGS } from '../calc/core';
+import { PROFILE_SETTINGS, findDraftModel } from '../calc/core';
+import { buildLaunchSnippets, type LaunchRequest } from '../calc/launch';
 import { recommendPlatform } from '../calc/platform';
 import { quantizationsForEngine } from '../data/loader';
 import type { ModelEvaluation } from '../calc/fit';
@@ -11,6 +12,7 @@ import { useI18n } from '../i18n/useI18n';
 import { LOCALE_TAG } from '../i18n/index';
 import { gb, num, tokens } from './format';
 import { FormErrors } from './FormErrors';
+import { LaunchDialog } from './LaunchDialog';
 import { ModelCard } from './ModelCard';
 import { PlatformPanel } from './PlatformPanel';
 import { SpeedChart } from './SpeedChart';
@@ -57,6 +59,7 @@ export function ModeA() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortMode>('status');
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
+  const [launchEval, setLaunchEval] = useState<ModelEvaluation | null>(null);
 
   const resultsRef = useRef<HTMLElement>(null);
   const platformRef = useRef<HTMLDivElement>(null);
@@ -141,6 +144,26 @@ export function ModeA() {
         t,
       )
     : null;
+
+  // Конфигурация запуска для открытого диалога: параметры берутся из формы,
+  // модель и квантизация — из выбранной карточки результата.
+  const launchRequest: LaunchRequest | null =
+    launchEval && engine
+      ? {
+          model: launchEval.model,
+          quant: launchEval.quant,
+          quantizations: catalog.quantizations,
+          engines: catalog.engines,
+          engineId: a.engineId,
+          gpuCount: Number(a.gpuCount || 1),
+          contextTokens: Number(a.context || 8192),
+          users: Number(a.users || 1),
+          utilTarget: a.utilTarget === '' ? engine.default_util_target : Number(a.utilTarget),
+          offloadedLayers: launchEval.offload?.offloadedLayers ?? 0,
+          useDSpark: a.useDSpark,
+          draftModel: findDraftModel(catalog.models, launchEval.model.id),
+        }
+      : null;
 
   const visibleError = (field: string, value: unknown): string | undefined => {
     if (!validation.errors[field]) return undefined;
@@ -587,6 +610,7 @@ export function ModeA() {
                         evaluation={evaluation}
                         selected={selectedModelId === evaluation.model.id}
                         onSelect={setSelectedModel}
+                        onLaunch={setLaunchEval}
                         gpuName={gpu?.name}
                       />
                     ))}
@@ -614,6 +638,15 @@ export function ModeA() {
           </div>
         )}
       </section>
+
+      {launchRequest && launchEval ? (
+        <LaunchDialog
+          modelId={launchEval.model.id}
+          modelName={launchEval.model.name}
+          snippets={buildLaunchSnippets(launchRequest, t.launch.comments)}
+          onClose={() => setLaunchEval(null)}
+        />
+      ) : null}
     </div>
   );
 }

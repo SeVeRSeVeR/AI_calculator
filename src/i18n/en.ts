@@ -315,6 +315,43 @@ export const en: Dict = {
     warningsAria: 'Configuration warnings',
     priceNote: 'Price includes GPU and CPU only.',
   },
+  launch: {
+    button: 'Launch config',
+    title: 'Launch configuration',
+    subtitle: (model: string) => `Model: ${model}`,
+    engineTabsAria: 'Launch engine',
+    download: 'Download file',
+    close: 'Close',
+    copy: 'Copy',
+    copied: 'Copied',
+    disclaimer:
+      'Commands are typical examples with the parameters from your calculation. Before launching, check the engine documentation and substitute the actual model file paths.',
+    notes: {
+      vllm: 'vLLM reserves memory for CUDA graphs upfront (util_target). For multi-GPU, tensor parallel is enabled via --tensor-parallel-size.',
+      llama_cpp:
+        '-ngl sets the number of layers on the GPU; the calculator subtracts RAM-offloaded layers from the total. DSpark uses the -md flag.',
+      tgi: 'TGI is in maintenance mode; vLLM, SGLang, or llama.cpp is recommended for new deployments. The context is limited by the model config.json.',
+      sglang: 'SGLang is optimized for agentic workloads and large batches; --tp enables tensor parallel.',
+      basalt: 'Basalt runs only on Blackwell GPUs with NVFP4/MXFP4 packs; the API key is passed only via command-line arguments.',
+    },
+    comments: {
+      vllmHeader: 'vLLM — OpenAI-compatible API server, port 8000',
+      vllmNoTp: 'WARNING: the engine does not support tensor parallel — the TP flag is not applicable.',
+      llamaHeader: 'llama.cpp — llama-server binary, port 9931',
+      llamaOffload: (offloaded: number, total: number) =>
+        `Offload: ${offloaded} of ${total} layers in RAM (remaining weights and RAM requirements are in the calculator results).`,
+      llamaPath: 'Substitute the actual path to the GGUF file of the model in the desired quantization.',
+      tgiHeader: 'TGI — Docker container, port 8080',
+      tgiNoDspark: 'DSpark is not supported by TGI — disable it in the form or choose another engine.',
+      tgiNote: 'The context is limited by the model config; gated models require HF_TOKEN.',
+      sglangHeader: 'SGLang — Paged KV server, port 30000',
+      basaltHeader: 'basalt-config.yaml — version 2 format (Blackwell: NVFP4/MXFP4 packs)',
+      basaltQuantWarn: 'The selected quantization is not a Basalt pack — replace it with nvfp4 or mxfp4.',
+      basaltGpuMode: 'peer | split — placement across multiple cards (up to 4–8)',
+      basaltApiKey: 'The API key is passed only via command-line arguments, not via config.',
+      basaltDspark: 'DSpark/DFlash drafters are built into the Basalt package — no separate flags are needed.',
+    },
+  },
   platform: {
     title: 'Recommended platform',
     pcieLabel: 'PCIe / cores',

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { PROFILE_SETTINGS } from '../calc/core';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { PROFILE_SETTINGS, findDraftModel } from '../calc/core';
 import type { Recommendation } from '../calc/configs';
+import type { HardwareConfig } from '../calc/configs';
+import { buildLaunchSnippets, type LaunchRequest } from '../calc/launch';
 import { engineForQuant } from '../data/loader';
 import { useAppStore } from '../state/store';
 import { validateModeB } from '../state/validation';
@@ -9,6 +11,7 @@ import { useI18n } from '../i18n/useI18n';
 import { num, tokens } from './format';
 import { ConfigCard } from './ConfigCard';
 import { FormErrors } from './FormErrors';
+import { LaunchDialog } from './LaunchDialog';
 import { ValidatedInput } from './ValidatedInput';
 
 const FIELD_ELEMENT_IDS: Record<string, string> = {
@@ -36,6 +39,7 @@ export function ModeB() {
 
   const resultsRef = useRef<HTMLElement>(null);
   const lastResultRef = useRef<typeof resultB>(null);
+  const [launchConfig, setLaunchConfig] = useState<HardwareConfig | null>(null);
 
   const model = catalog?.models.find((item) => item.id === b.modelId);
   const validation = useMemo(
@@ -83,6 +87,26 @@ export function ModeB() {
   const applyRecommendation = (recommendation: Recommendation) => {
     applyBPatch(recommendation.patch);
   };
+
+  // Конфигурация запуска для открытого диалога: параметры результата Mode B
+  // + конкретная аппаратная карточка (число GPU, offload-слои).
+  const launchRequest: LaunchRequest | null =
+    launchConfig && resultB && resultB.status === 'OK'
+      ? {
+          model: resultB.model,
+          quant: resultB.quant,
+          quantizations: catalog.quantizations,
+          engines: catalog.engines,
+          engineId: resultB.engine.id,
+          gpuCount: launchConfig.gpuCount,
+          contextTokens: resultB.contextTokens,
+          users: resultB.users,
+          utilTarget: resultB.engine.default_util_target,
+          offloadedLayers: launchConfig.offloadedLayers,
+          useDSpark: b.useDSpark,
+          draftModel: findDraftModel(catalog.models, resultB.model.id),
+        }
+      : null;
 
   return (
     <div className="layout">
@@ -333,9 +357,9 @@ export function ModeB() {
               </div>
 
               <div className="cards cards--configs">
-                {resultB.min ? <ConfigCard config={resultB.min} /> : null}
-                {resultB.optimal ? <ConfigCard config={resultB.optimal} collapsed={resultB.maxEqualsOptimal} /> : null}
-                {resultB.max ? <ConfigCard config={resultB.max} /> : null}
+                {resultB.min ? <ConfigCard config={resultB.min} onLaunch={setLaunchConfig} /> : null}
+                {resultB.optimal ? <ConfigCard config={resultB.optimal} collapsed={resultB.maxEqualsOptimal} onLaunch={setLaunchConfig} /> : null}
+                {resultB.max ? <ConfigCard config={resultB.max} onLaunch={setLaunchConfig} /> : null}
               </div>
 
               {resultB.maxEqualsOptimal ? (
@@ -353,6 +377,15 @@ export function ModeB() {
           </div>
         )}
       </section>
+
+      {resultB && launchRequest && launchConfig ? (
+        <LaunchDialog
+          modelId={resultB.model.id}
+          modelName={resultB.model.name}
+          snippets={buildLaunchSnippets(launchRequest, t.launch.comments)}
+          onClose={() => setLaunchConfig(null)}
+        />
+      ) : null}
     </div>
   );
 }

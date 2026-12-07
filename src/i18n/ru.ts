@@ -313,6 +313,43 @@ export const ru = {
     warningsAria: 'Предупреждения конфигурации',
     priceNote: 'Цена включает только GPU и CPU.',
   },
+  launch: {
+    button: 'Конфиг запуска',
+    title: 'Конфигурация запуска',
+    subtitle: (model: string) => `Модель: ${model}`,
+    engineTabsAria: 'Движок запуска',
+    download: 'Скачать файл',
+    close: 'Закрыть',
+    copy: 'Копировать',
+    copied: 'Скопировано',
+    disclaimer:
+      'Команды — типовые примеры с параметрами из расчёта. Перед запуском сверьтесь с документацией движка и подставьте фактические пути к файлам модели.',
+    notes: {
+      vllm: 'vLLM резервирует память под CUDA graphs заранее (util_target). Для нескольких GPU tensor parallel включается --tensor-parallel-size.',
+      llama_cpp:
+        '-ngl задаёт число слоёв на GPU; калькулятор отнимает от общего числа слоёв, выгруженных в RAM. DSpark — флаг -md.',
+      tgi: 'TGI находится в режиме maintenance; для новых деплоев рекомендованы vLLM, SGLang или llama.cpp. Контекст ограничивается config.json модели.',
+      sglang: 'SGLang оптимизирован под агентные нагрузки и большой batch; --tp включает tensor parallel.',
+      basalt: 'Basalt работает только на GPU Blackwell с NVFP4/MXFP4-паками; API-ключ передаётся только аргументами командной строки.',
+    },
+    comments: {
+      vllmHeader: 'vLLM — OpenAI-совместимый API-сервер, порт 8000',
+      vllmNoTp: 'ВНИМАНИЕ: движок не поддерживает tensor parallel — флаг TP неприменим.',
+      llamaHeader: 'llama.cpp — бинарник llama-server, порт 9931',
+      llamaOffload: (offloaded: number, total: number) =>
+        `Offload: ${offloaded} из ${total} слоёв в RAM (остаток весов и требования к RAM — в результатах калькулятора).`,
+      llamaPath: 'Подставьте фактический путь к GGUF-файлу модели нужной квантизации.',
+      tgiHeader: 'TGI — Docker-контейнер, порт 8080',
+      tgiNoDspark: 'DSpark не поддерживается TGI — отключите его в форме или выберите другой движок.',
+      tgiNote: 'Контекст ограничивается конфигурацией модели; для gated-моделей нужен HF_TOKEN.',
+      sglangHeader: 'SGLang — Paged KV-сервер, порт 30000',
+      basaltHeader: 'basalt-config.yaml — формат version 2 (Blackwell: NVFP4/MXFP4-паки)',
+      basaltQuantWarn: 'Выбранная квантизация не является паком Basalt — замените на nvfp4 или mxfp4.',
+      basaltGpuMode: 'peer | split — размещение на нескольких картах (до 4–8)',
+      basaltApiKey: 'API-ключ передаётся только аргументами командной строки, не через конфиг.',
+      basaltDspark: 'DSpark/DFlash-драфтеры встроены в пакет Basalt — отдельные флаги не нужны.',
+    },
+  },
   platform: {
     title: 'Рекомендуемая платформа',
     pcieLabel: 'PCIe / ядра',

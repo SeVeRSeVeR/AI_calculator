@@ -4,7 +4,16 @@ import { gb, money, num, pct, tps } from './format';
 import { PlatformPanel } from './PlatformPanel';
 import { VramBar } from './VramBar';
 
-export function ConfigCard({ config, collapsed }: { config: HardwareConfig; collapsed?: boolean }) {
+export function ConfigCard({
+  config,
+  collapsed,
+  onLaunch,
+}: {
+  config: HardwareConfig;
+  collapsed?: boolean;
+  /** Открыть диалог «Конфигурация запуска»; если не задан — кнопка не рендерится. */
+  onLaunch?: (config: HardwareConfig) => void;
+}) {
   const { locale, t } = useI18n();
   const reserved = Math.max(0, config.vramUsedGb - config.weightsInVramGb - config.kvGb);
 
@@ -117,6 +126,14 @@ export function ConfigCard({ config, collapsed }: { config: HardwareConfig; coll
 
       {t.configCard.priceNote ? (
         <p className="muted config-price-note">{t.configCard.priceNote}</p>
+      ) : null}
+
+      {onLaunch ? (
+        <div className="card-actions">
+          <button type="button" className="button button--ghost" onClick={() => onLaunch(config)}>
+            {t.launch.button}
+          </button>
+        </div>
       ) : null}
     </article>
   );
